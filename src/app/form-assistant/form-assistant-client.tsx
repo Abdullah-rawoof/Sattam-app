@@ -43,7 +43,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export function FormAssistantClient() {
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
+  const [result, setResult] = useState<string[] | null>(null);
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
@@ -169,8 +169,8 @@ export function FormAssistantClient() {
             </div>
           )}
           {result && (
-            <div className="prose prose-sm max-w-none text-foreground">
-              {result.split('\n').map((paragraph, index) => (
+            <div className="prose prose-sm max-w-none text-foreground space-y-4">
+              {result.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
             </div>

@@ -18,7 +18,7 @@ const FormFillingAssistantInputSchema = z.object({
 export type FormFillingAssistantInput = z.infer<typeof FormFillingAssistantInputSchema>;
 
 const FormFillingAssistantOutputSchema = z.object({
-  stepByStepGuide: z.string().describe('A step-by-step guide for filling out the form, incorporating official advice.'),
+  stepByStepGuide: z.array(z.string()).describe('A step-by-step guide for filling out the form, incorporating official advice. Each string is a paragraph.'),
 });
 export type FormFillingAssistantOutput = z.infer<typeof FormFillingAssistantOutputSchema>;
 
@@ -52,7 +52,7 @@ const formFillingAssistantPrompt = ai.definePrompt({
 
   Use the getOfficialAdvice tool to get official advice for filling out the form.
 
-  Based on the user's input and the official advice, provide a clear, step-by-step guide to help the user fill out the form accurately.  Incorporate the official advice directly into the guide.
+  Based on the user's input and the official advice, provide a clear, step-by-step guide to help the user fill out the form accurately.  Incorporate the official advice directly into the guide. Break down the response into paragraphs.
   `,
 });
 
