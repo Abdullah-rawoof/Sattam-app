@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -28,6 +29,7 @@ import {
   UserCircle,
   Users,
   Briefcase,
+  MessagesSquare,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { useAuth, useLogout } from '@/hooks/use-auth';
@@ -44,7 +46,10 @@ const navItems = [
 
 const secondaryNavItemsLoggedIn = (isAdvocate: boolean) => [
     ...(isAdvocate 
-        ? [{ href: '/client-hub', label: 'Client Hub', icon: Briefcase }] 
+        ? [
+            { href: '/advocate/common-chats', label: 'Common Chats', icon: MessagesSquare },
+            { href: '/client-hub', label: 'Client Hub', icon: Briefcase }
+          ] 
         : [{ href: '/client-messages', label: 'Messages', icon: MessageSquare }, { href: '/following', label: 'Following', icon: Users }]),
     { href: '/profile', label: 'Profile', icon: UserCircle },
     { href: '#', label: 'Logout', icon: LogOut, action: 'logout' }
