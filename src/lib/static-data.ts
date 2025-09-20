@@ -1,4 +1,5 @@
 
+
 export const legalDocuments = [
   {
     id: 'rent-agreement',
@@ -109,19 +110,19 @@ export const officialLawLinks = [
   {
     title: 'Bharatiya Nyaya Sanhita (BNS)',
     description: 'Principal law on substantive criminal offenses, replacing the IPC.',
-    href: 'https://www.indiacode.nic.in/docData/2023/act-45-of-2023.pdf',
+    href: 'https://prsindia.org/files/bills_acts/acts_parliament/2023/The_Bharatiya_Nyaya_Sanhita,_2023.pdf',
   },
-   {
+  {
     title: 'Bharatiya Nagarik Suraksha Sanhita (BNSS)',
     description: 'The law on criminal procedure, replacing the CrPC.',
-    href: 'https://www.indiacode.nic.in/docData/2023/act-46-of-2023.pdf',
+    href: 'https://prsindia.org/files/bills_acts/acts_parliament/2023/The_Bharatiya_Nagarik_Suraksha_Sanhita,_2023.pdf',
   },
   {
     title: 'Income Tax Act, 1961',
     description: 'Governs the levy of income tax in India.',
     href: 'https://incometaxindia.gov.in/pages/acts/income-tax-act.aspx',
   },
-   {
+  {
     title: 'Information Technology Act, 2000',
     description: 'The primary law dealing with cybercrime and e-commerce.',
     href: 'https://www.meity.gov.in/content/it-act-2000',
@@ -161,7 +162,7 @@ export const officialLawLinks = [
     description: 'A model law to regulate rental housing.',
     href: 'https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_2021_English.pdf',
   },
-   {
+  {
     title: 'Rent Control Acts (State-wise)',
     description: 'State-specific acts governing rent and tenancy.',
     href: 'https://indiankanoon.org/search/?formInput=rent%20control%20act',

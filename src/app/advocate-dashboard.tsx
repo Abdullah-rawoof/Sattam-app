@@ -138,18 +138,18 @@ export function AdvocateDashboard() {
                 </CardContent>
               </Card>
             </Link>
-           <a href="#answer-history" className="group cursor-pointer">
+            <Link href="/advocate/common-chats" className="group">
              <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Answers Provided</CardTitle>
-                  <HelpCircle className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-medium">Common Chats</CardTitle>
+                  <MessagesSquare className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{totalAnswers}</div>
-                  <p className="text-xs text-muted-foreground">In Community Q&A</p>
+                  <div className="text-2xl font-bold">New</div>
+                  <p className="text-xs text-muted-foreground">Chats from non-clients</p>
                 </CardContent>
               </Card>
-            </a>
+            </Link>
         </section>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -232,32 +232,6 @@ export function AdvocateDashboard() {
                   </Card>
             </section>
 
-            {/* Client Group Management Section */}
-              <section>
-                  <h2 className="text-2xl font-bold font-headline mb-4">Client Management</h2>
-                  <Card>
-                      <CardHeader>
-                          <CardTitle className="text-lg">Client Groups</CardTitle>
-                          <CardDescription>Organize your clients into groups for focused management.</CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-2">
-                          {clientGroupData.map(group => (
-                              <div key={group.name} className="flex items-center justify-between p-3 rounded-lg border">
-                                  <div className="flex items-center gap-3">
-                                      <Briefcase className="h-5 w-5 text-primary"/>
-                                      <div>
-                                          <p className="font-semibold">{group.name}</p>
-                                          <p className="text-sm text-muted-foreground">{group.count} {group.count === 1 ? 'client' : 'clients'}</p>
-                                      </div>
-                                  </div>
-                                  <Button asChild variant="outline" size="sm">
-                                      <Link href="/client-hub">View Group</Link>
-                                  </Button>
-                              </div>
-                          ))}
-                      </CardContent>
-                  </Card>
-              </section>
           </div>
 
         </div>
