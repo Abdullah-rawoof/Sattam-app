@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -33,6 +34,20 @@ const AdvocateFollowersPage = () => {
   const router = useRouter();
   const { toast } = useToast();
   const [followers, setFollowers] = useState(mockFollowers);
+  
+  useEffect(() => {
+    const handleStorageChange = () => {
+      // In a real app, you would fetch the follower list from your backend
+      // and update the state. For this demo, we'll just log it.
+      console.log('Storage changed, would re-fetch followers now.');
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
   if (!isLoggedIn || !user?.isAdvocate) {
      return (
@@ -64,13 +79,8 @@ const AdvocateFollowersPage = () => {
   }
 
   const handleMessageFollower = (followerName: string) => {
-    // In a real app, you would have user IDs to route to the correct chat.
-    // Here we'll just navigate to the messages page as a demonstration.
-     router.push(`/client-messages`);
-     toast({
-        title: 'Opening Chat',
-        description: `Starting a conversation with ${followerName}.`,
-    });
+    // Navigate to the common chats, which is the entry point for new conversations
+     router.push(`/advocate/common-chats?userId=${followerName}`);
   }
 
 

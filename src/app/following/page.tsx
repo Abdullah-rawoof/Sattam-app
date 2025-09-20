@@ -66,7 +66,7 @@ const FollowingPage = () => {
   const followedAdvocates = allAdvocates.filter(advocate => followedNames.includes(advocate.name));
   
   const handleMessageClick = (advocate: Advocate) => {
-    router.push(`/messages?advocateId=${advocate.rank}`)
+    router.push(`/client-messages?advocateId=${advocate.rank}`)
   }
   
   const handleUnfollowClick = (advocateName: string) => {

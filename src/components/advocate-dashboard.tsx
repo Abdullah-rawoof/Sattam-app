@@ -184,41 +184,22 @@ export function AdvocateDashboard() {
           </section>
           
           <div className="space-y-8">
-            {/* Follower Management Section */}
             <section>
-                <h2 className="text-2xl font-bold font-headline mb-4">Follower Management</h2>
+                <h2 className="text-2xl font-bold font-headline mb-4">Quick Links</h2>
                   <Card>
                       <CardHeader>
-                        <div className="flex justify-between items-center">
-                          <div>
-                              <CardTitle className="text-lg">Recent Followers</CardTitle>
-                              <CardDescription>
-                                  A quick look at users who recently followed you.
-                              </CardDescription>
-                          </div>
-                           <Button asChild variant="secondary" size="sm">
-                             <Link href="/advocate/followers">Manage All</Link>
-                           </Button>
-                        </div>
+                        <CardTitle className="text-lg">Your Hub</CardTitle>
+                        <CardDescription>
+                            Access your main communication channels.
+                        </CardDescription>
                     </CardHeader>
-                      <CardContent className="space-y-1">
-                        {followers.map(follower => (
-                            <div key={follower.name} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary">
-                              <button onClick={() => handleClientClick(follower)} className="w-full text-left">
-                                  <div className="flex items-center gap-3">
-                                      <Avatar className="h-9 w-9">
-                                          <AvatarImage src={follower.avatar} alt={follower.name} data-ai-hint="person"/>
-                                          <AvatarFallback>{follower.name.charAt(0)}</AvatarFallback>
-                                      </Avatar>
-                                      <p className="font-medium text-sm">{follower.name}</p>
-                                  </div>
-                              </button>
-                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRemoveFollower(follower.name)}>
-                                  <UserX className="h-4 w-4 text-destructive" />
-                                  <span className="sr-only">Remove Follower</span>
-                              </Button>
-                            </div>
-                        ))}
+                      <CardContent className="space-y-2">
+                        <Button asChild className="w-full justify-start">
+                            <Link href="/advocate/common-chats"><MessagesSquare className="mr-2"/>Common Chats</Link>
+                        </Button>
+                         <Button asChild className="w-full justify-start">
+                            <Link href="/client-hub"><Briefcase className="mr-2"/>Client Hub</Link>
+                        </Button>
                       </CardContent>
                   </Card>
             </section>

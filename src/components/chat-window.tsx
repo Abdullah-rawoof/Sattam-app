@@ -174,7 +174,7 @@ export const ChatWindow = ({
           >
             <div
               className={`rounded-lg px-4 py-2 max-w-[80%] ${
-                msg.sender === 'You'
+                msg.sender !== advocate.name
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-background shadow'
               }`}
@@ -193,7 +193,7 @@ export const ChatWindow = ({
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-1 px-1">
-              {msg.sender === advocate.name ? advocate.name : msg.sender}
+              {msg.sender === advocate.name ? advocate.name : 'You'}
             </p>
           </div>
         ))}
