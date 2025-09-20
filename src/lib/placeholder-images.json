@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-dashboard",
+      "description": "A symbolic image representing law and order",
+      "imageUrl": "https://picsum.photos/seed/vidhi-mitra-hero/400/300",
+      "imageHint": "gavel law"
+    },
+    {
+      "id": "advocate-1",
+      "description": "Avatar for Advocate Aarav Sharma",
+      "imageUrl": "https://picsum.photos/seed/adv1/100/100",
+      "imageHint": "male lawyer"
+    },
+    {
+      "id": "advocate-2",
+      "description": "Avatar for Advocate Priya Singh",
+      "imageUrl": "https://picsum.photos/seed/adv2/100/100",
+      "imageHint": "female lawyer"
+    },
+    {
+      "id": "advocate-3",
+      "description": "Avatar for Advocate Rohan Mehta",
+      "imageUrl": "https://picsum.photos/seed/adv3/100/100",
+      "imageHint": "professional man"
+    },
+    {
+      "id": "advocate-4",
+      "description": "Avatar for Advocate Anjali Gupta",
+      "imageUrl": "https://picsum.photos/seed/adv4/100/100",
+      "imageHint": "professional woman"
+    },
+    {
+      "id": "advocate-5",
+      "description": "Avatar for Advocate Vikram Rao",
+      "imageUrl": "https://picsum.photos/seed/adv5/100/100",
+      "imageHint": "smiling man"
+    }
+  ]
 }
