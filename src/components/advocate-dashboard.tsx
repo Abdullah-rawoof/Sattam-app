@@ -20,6 +20,8 @@ import {
 import { advocates, communityQuestions } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+import { MockChatClient } from '@/app/find-advocate/page';
 
 export function AdvocateDashboard() {
   const { user } = useAuth();
@@ -33,8 +35,8 @@ export function AdvocateDashboard() {
   // Mock data
   const followers = 120; 
   const recentMessages = [
-    { name: 'Ravi Kumar', message: 'Can we discuss my property case?' },
-    { name: 'Sunita Devi', message: 'Thank you for the advice on GST!' },
+    { name: 'Ravi Kumar', message: 'Can we discuss my property case?', advocate: advocates[1] },
+    { name: 'Sunita Devi', message: 'Thank you for the advice on GST!', advocate: advocates[3] },
   ];
 
   return (
@@ -121,24 +123,27 @@ export function AdvocateDashboard() {
 
           {/* Followers & Messages Section */}
           <section>
-            <h2 className="text-2xl font-bold font-headline mb-4">Followers & Messages</h2>
+            <h2 className="text-2xl font-bold font-headline mb-4">Client Messages</h2>
              <Card>
                 <CardHeader>
                     <CardTitle className="text-lg">Recent Messages</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {recentMessages.map((msg, index) => (
-                        <div key={index} className="flex items-start gap-3">
-                            <HelpCircle className="h-5 w-5 text-primary mt-1"/>
-                            <div>
-                                <p className="font-semibold">{msg.name}</p>
-                                <p className="text-sm text-muted-foreground">&quot;{msg.message}&quot;</p>
-                            </div>
-                        </div>
+                        <Dialog key={index}>
+                          <div className="flex items-start gap-3 p-4 border rounded-lg">
+                              <HelpCircle className="h-5 w-5 text-primary mt-1"/>
+                              <div className="flex-1">
+                                  <p className="font-semibold">{msg.name}</p>
+                                  <p className="text-sm text-muted-foreground truncate">&quot;{msg.message}&quot;</p>
+                                  <DialogTrigger asChild>
+                                      <Button variant="secondary" size="sm" className="mt-2">View Chat</Button>
+                                  </DialogTrigger>
+                              </div>
+                          </div>
+                          <MockChatClient advocate={msg.advocate} />
+                        </Dialog>
                     ))}
-                    <Button variant="secondary" className="w-full" asChild>
-                        <Link href="/find-advocate">View All Messages</Link>
-                    </Button>
                 </CardContent>
              </Card>
           </section>

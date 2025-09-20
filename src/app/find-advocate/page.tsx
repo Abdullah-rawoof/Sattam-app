@@ -32,7 +32,7 @@ import { useToast } from '@/hooks/use-toast';
 
 type Advocate = (typeof advocates)[0];
 
-const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
+export const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
   const [messages, setMessages] = useState([
     {
       sender: 'Advocate',
@@ -68,7 +68,7 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
   const handleSend = () => {
     if (!input.trim() && !imagePreview) return;
     
-    const senderName = user?.isAdvocate && user.name === advocate.name ? 'Advocate' : 'You';
+    const senderName = user?.isAdvocate ? 'Advocate' : 'You';
     
     setMessages(prev => [...prev, { sender: senderName, text: input, image: imagePreview }]);
     setInput('');
