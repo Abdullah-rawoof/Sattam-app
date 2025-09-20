@@ -90,28 +90,27 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {secondaryNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild={!item.action}
-                  onClick={item.action === 'logout' ? logout : undefined}
-                  isActive={
-                    item.href === '/'
-                      ? pathname === item.href
-                      : pathname.startsWith(item.href)
-                  }
-                  tooltip={item.label}
-                >
-                  {item.action ? (
-                     <button>
-                        <item.icon />
-                        <span>{item.label}</span>
-                    </button>
-                  ) : (
+                 {item.action === 'logout' ? (
+                  <SidebarMenuButton
+                    onClick={logout}
+                    tooltip={item.label}
+                    isActive={pathname.startsWith(item.href)}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                ) : (
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith(item.href)}
+                    tooltip={item.label}
+                  >
                     <Link href={item.href}>
-                        <item.icon />
-                        <span>{item.label}</span>
+                      <item.icon />
+                      <span>{item.label}</span>
                     </Link>
-                  )}
-                </SidebarMenuButton>
+                  </SidebarMenuButton>
+                )}
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
