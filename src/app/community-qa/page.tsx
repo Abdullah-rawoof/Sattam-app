@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import {
@@ -15,10 +15,15 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { communityQuestions, addCommunityQuestion, addCommunityAnswer, givePointToAdvocate } from '@/lib/data';
+import {
+  communityQuestions as initialCommunityQuestions,
+  addCommunityQuestion,
+  addCommunityAnswer,
+  givePointToAdvocate,
+} from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, MessageSquare, Send, X, Paperclip, Star } from 'lucide-react';
+import { CheckCircle, MessageSquare, Send, X, Star } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import Image from 'next/image';
@@ -27,7 +32,7 @@ import { Slider } from '@/components/ui/slider';
 
 
 export default function CommunityQAPage() {
-  const [questions, setQuestions] = useState(communityQuestions);
+  const [questions, setQuestions] = useState(initialCommunityQuestions);
   const [newQuestion, setNewQuestion] = useState('');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState('');
@@ -41,6 +46,22 @@ export default function CommunityQAPage() {
   const { isLoggedIn, user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const storedQuestions = localStorage.getItem('snk_communityQuestions');
+      if (storedQuestions) {
+        setQuestions(JSON.parse(storedQuestions));
+      }
+    };
+    
+    handleStorageChange();
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,7 +97,6 @@ export default function CommunityQAPage() {
         author: user.name, 
         imageUrl: imagePreview 
     });
-    setQuestions([...communityQuestions]);
     setNewQuestion('');
     removeImage();
   };
@@ -88,7 +108,6 @@ export default function CommunityQAPage() {
       author: user.name,
       isAdvocate: user.isAdvocate,
     });
-    setQuestions([...communityQuestions]);
     setReplyingTo(null);
     setReplyContent('');
   };
@@ -99,7 +118,6 @@ export default function CommunityQAPage() {
       title: 'Points Awarded!',
       description: `You awarded ${rating} points to ${advocateName}.`,
     });
-    setQuestions([...communityQuestions]);
     setAwardingTo(null);
   };
 
@@ -300,5 +318,3 @@ export default function CommunityQAPage() {
     </>
   );
 }
-
-    

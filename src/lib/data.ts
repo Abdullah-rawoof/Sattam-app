@@ -1,6 +1,12 @@
+
+'use client';
+
 import { BookOpen, Scale, FileText, Gavel, Landmark } from 'lucide-react';
 
-export let advocates = [
+const ADVOCATES_KEY = 'snk_advocates';
+const QUESTIONS_KEY = 'snk_communityQuestions';
+
+const initialAdvocates = [
   {
     rank: 1,
     name: 'Aarav Sharma',
@@ -38,26 +44,117 @@ export let advocates = [
   },
 ];
 
+const initialCommunityQuestions = [
+  {
+    id: 'q1',
+    author: 'Concerned Citizen',
+    question: 'My landlord is refusing to return my security deposit after I moved out, even though there are no damages. What can I do?',
+    timestamp: '2024-05-20T10:30:00Z',
+    imageUrl: 'https://picsum.photos/seed/deposit-issue/300/200',
+    answers: [
+      {
+        id: 'a1',
+        author: 'Priya Singh',
+        isAdvocate: true,
+        answer: 'You should first send a formal written demand letter to your landlord for the return of the security deposit. If they still refuse, you can file a complaint with the Rent Control Court in your city. Make sure you have copies of your rent agreement and proof of rent payments.',
+        timestamp: '2024-05-20T12:45:00Z',
+        pointsAwarded: 95,
+      },
+    ],
+  },
+  {
+    id: 'q2',
+    author: 'Small Business Owner',
+    question: 'I am starting a small online business. Do I need to register for GST right away?',
+    timestamp: '2024-05-19T15:00:00Z',
+    imageUrl: null,
+    answers: [
+       {
+        id: 'a2',
+        author: 'Aarav Sharma',
+        isAdvocate: true,
+        answer: 'GST registration is mandatory if your aggregate turnover exceeds ₹20 lakh (or ₹10 lakh for certain states) in a financial year. However, if you are making inter-state sales, you need to register for GST regardless of your turnover. It\'s advisable to consult with a tax professional to understand your specific obligations.',
+        timestamp: '2024-05-19T18:00:00Z',
+        pointsAwarded: null,
+      },
+       {
+        id: 'a3',
+        author: 'Rohan Mehta',
+        isAdvocate: true,
+        answer: 'Adding to what Aarav said, also consider if you are selling on an e-commerce platform. The platform might require you to have a GST number even if your turnover is below the threshold. Check their seller policies.',
+        timestamp: '2024-05-20T09:00:00Z',
+        pointsAwarded: 80,
+      }
+    ],
+  },
+];
+
+
+const isServer = typeof window === 'undefined';
+
+const getFromStorage = <T>(key: string, initialValue: T): T => {
+    if (isServer) return initialValue;
+    try {
+        const item = window.localStorage.getItem(key);
+        return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+        console.error(`Error reading from localStorage key “${key}”:`, error);
+        return initialValue;
+    }
+};
+
+const setToStorage = <T>(key: string, value: T) => {
+    if (isServer) return;
+    try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+         // Dispatch a storage event to notify other tabs/windows
+        window.dispatchEvent(new Event('storage'));
+    } catch (error) {
+        console.error(`Error writing to localStorage key “${key}”:`, error);
+    }
+};
+
+export let advocates = getFromStorage(ADVOCATES_KEY, initialAdvocates);
+export let communityQuestions = getFromStorage(QUESTIONS_KEY, initialCommunityQuestions);
+
+if (!isServer) {
+    // This makes sure that if the data is not in local storage, we set it.
+    if (!localStorage.getItem(ADVOCATES_KEY)) {
+        setToStorage(ADVOCATES_KEY, initialAdvocates);
+    }
+     if (!localStorage.getItem(QUESTIONS_KEY)) {
+        setToStorage(QUESTIONS_KEY, initialCommunityQuestions);
+    }
+}
+
+
 // Function to give points to an advocate
 export const givePointToAdvocate = (advocateName: string, points: number, questionId: string, answerId: string) => {
-    const advocate = advocates.find(a => a.name === advocateName);
+    let currentAdvocates = getFromStorage(ADVOCATES_KEY, initialAdvocates);
+    const advocate = currentAdvocates.find(a => a.name === advocateName);
     if(advocate) {
         advocate.points += points;
         // Re-sort advocates by points to update rank
-        advocates.sort((a, b) => b.points - a.points);
-        advocates.forEach((adv, index) => {
+        currentAdvocates.sort((a, b) => b.points - a.points);
+        currentAdvocates.forEach((adv, index) => {
             adv.rank = index + 1;
         });
+        setToStorage(ADVOCATES_KEY, currentAdvocates);
+        advocates = currentAdvocates;
     }
 
-    const question = communityQuestions.find(q => q.id === questionId);
+    let currentQuestions = getFromStorage(QUESTIONS_KEY, initialCommunityQuestions);
+    const question = currentQuestions.find(q => q.id === questionId);
     if (question) {
         const answer = question.answers.find(a => a.id === answerId);
         if (answer) {
             answer.pointsAwarded = points;
         }
+        setToStorage(QUESTIONS_KEY, currentQuestions);
+        communityQuestions = currentQuestions;
     }
 }
+
 
 export const legalDocuments = [
   {
@@ -153,67 +250,26 @@ export const officialLawLinks = [
 ];
 
 
-export let communityQuestions = [
-  {
-    id: 'q1',
-    author: 'Concerned Citizen',
-    question: 'My landlord is refusing to return my security deposit after I moved out, even though there are no damages. What can I do?',
-    timestamp: '2024-05-20T10:30:00Z',
-    imageUrl: 'https://picsum.photos/seed/deposit-issue/300/200',
-    answers: [
-      {
-        id: 'a1',
-        author: 'Priya Singh',
-        isAdvocate: true,
-        answer: 'You should first send a formal written demand letter to your landlord for the return of the security deposit. If they still refuse, you can file a complaint with the Rent Control Court in your city. Make sure you have copies of your rent agreement and proof of rent payments.',
-        timestamp: '2024-05-20T12:45:00Z',
-        pointsAwarded: 95,
-      },
-    ],
-  },
-  {
-    id: 'q2',
-    author: 'Small Business Owner',
-    question: 'I am starting a small online business. Do I need to register for GST right away?',
-    timestamp: '2024-05-19T15:00:00Z',
-    imageUrl: null,
-    answers: [
-       {
-        id: 'a2',
-        author: 'Aarav Sharma',
-        isAdvocate: true,
-        answer: 'GST registration is mandatory if your aggregate turnover exceeds ₹20 lakh (or ₹10 lakh for certain states) in a financial year. However, if you are making inter-state sales, you need to register for GST regardless of your turnover. It\'s advisable to consult with a tax professional to understand your specific obligations.',
-        timestamp: '2024-05-19T18:00:00Z',
-        pointsAwarded: null,
-      },
-       {
-        id: 'a3',
-        author: 'Rohan Mehta',
-        isAdvocate: true,
-        answer: 'Adding to what Aarav said, also consider if you are selling on an e-commerce platform. The platform might require you to have a GST number even if your turnover is below the threshold. Check their seller policies.',
-        timestamp: '2024-05-20T09:00:00Z',
-        pointsAwarded: 80,
-      }
-    ],
-  },
-];
-
 // This function is to simulate adding a new question. In a real app, this would be an API call.
 export const addCommunityQuestion = (question: any) => {
+  let currentQuestions = getFromStorage(QUESTIONS_KEY, initialCommunityQuestions);
   const newQuestion = {
-    id: `q${communityQuestions.length + 1}`,
+    id: `q${currentQuestions.length + 1}`,
     author: 'Anonymous User',
     ...question,
     timestamp: new Date().toISOString(),
     answers: [],
   };
-  communityQuestions = [newQuestion, ...communityQuestions];
+  const updatedQuestions = [newQuestion, ...currentQuestions];
+  setToStorage(QUESTIONS_KEY, updatedQuestions);
+  communityQuestions = updatedQuestions;
   return newQuestion;
 }
 
 // This function is to simulate adding an answer. In a real app, this would be an API call.
 export const addCommunityAnswer = (questionId: string, answer: any) => {
-  const question = communityQuestions.find(q => q.id === questionId);
+  let currentQuestions = getFromStorage(QUESTIONS_KEY, initialCommunityQuestions);
+  const question = currentQuestions.find(q => q.id === questionId);
   if (question) {
     const newAnswer = {
       id: `a${question.answers.length + 1 + 100}`, // semi-random id
@@ -222,9 +278,9 @@ export const addCommunityAnswer = (questionId: string, answer: any) => {
       pointsAwarded: null,
     };
     question.answers.push(newAnswer);
+    setToStorage(QUESTIONS_KEY, currentQuestions);
+    communityQuestions = currentQuestions;
     return newAnswer;
   }
   return null;
 }
-
-    

@@ -18,16 +18,38 @@ import {
   HelpCircle,
   History,
 } from 'lucide-react';
-import { advocates, communityQuestions } from '@/lib/data';
+import { advocates as initialAdvocates, communityQuestions as initialCommunityQuestions } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 
 export function AdvocateDashboard() {
   const { user } = useAuth();
   const router = useRouter();
+  const [advocates, setAdvocates] = useState(initialAdvocates);
+  const [communityQuestions, setCommunityQuestions] = useState(initialCommunityQuestions);
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const storedAdvocates = localStorage.getItem('snk_advocates');
+      if (storedAdvocates) {
+        setAdvocates(JSON.parse(storedAdvocates));
+      }
+      const storedQuestions = localStorage.getItem('snk_communityQuestions');
+       if (storedQuestions) {
+        setCommunityQuestions(JSON.parse(storedQuestions));
+      }
+    };
+
+    handleStorageChange();
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
   
   const advocateDetails = advocates.find(a => a.name === user?.name) || advocates.find(a => a.name === 'Sample Advocate') || advocates[0];
   const totalAnswers = communityQuestions.reduce((acc, q) => {
@@ -37,10 +59,10 @@ export function AdvocateDashboard() {
   const answeredQuestions = communityQuestions.filter(q => q.answers.some(a => a.author === advocateDetails.name));
 
   const followers = [
-    { name: 'Ravi Kumar', avatar: 'https://picsum.photos/seed/follower1/100/100', advocate: advocates[1] },
-    { name: 'Sunita Devi', avatar: 'https://picsum.photos/seed/follower2/100/100', advocate: advocates[3] },
-    { name: 'Amit Patel', avatar: 'https://picsum.photos/seed/follower3/100/100', advocate: advocates[0] },
-    { name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/follower4/100/100', advocate: advocates[2] },
+    { name: 'Ravi Kumar', avatar: 'https://picsum.photos/seed/follower1/100/100', advocate: initialAdvocates[1] },
+    { name: 'Sunita Devi', avatar: 'https://picsum.photos/seed/follower2/100/100', advocate: initialAdvocates[3] },
+    { name: 'Amit Patel', avatar: 'https://picsum.photos/seed/follower3/100/100', advocate: initialAdvocates[0] },
+    { name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/follower4/100/100', advocate: initialAdvocates[2] },
   ]
   
   const handleClientClick = (advocate: any) => {
@@ -132,6 +154,9 @@ export function AdvocateDashboard() {
                       {answeredQuestions.length === 0 && (
                         <div className="text-center text-muted-foreground p-8">
                             <p>You haven't answered any questions yet.</p>
+                             <Button asChild variant="outline" className="mt-4">
+                                <Link href="/community-qa">Answer Questions</Link>
+                            </Button>
                         </div>
                     )}
                 </CardContent>

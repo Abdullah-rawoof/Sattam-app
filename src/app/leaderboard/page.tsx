@@ -1,3 +1,5 @@
+'use client';
+
 import { Header } from '@/components/layout/header';
 import {
   Table,
@@ -9,11 +11,32 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { advocates } from '@/lib/data';
+import { advocates as initialAdvocates } from '@/lib/data';
 import { Crown, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useEffect, useState } from 'react';
 
 export default function LeaderboardPage() {
+  const [advocates, setAdvocates] = useState(initialAdvocates);
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const storedAdvocates = localStorage.getItem('snk_advocates');
+      if (storedAdvocates) {
+        setAdvocates(JSON.parse(storedAdvocates));
+      }
+    };
+
+    handleStorageChange();
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
+
   const getMedal = (rank: number) => {
     switch (rank) {
       case 1:
