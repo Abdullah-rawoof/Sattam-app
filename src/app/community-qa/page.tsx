@@ -103,20 +103,27 @@ export default function CommunityQAPage() {
   
   const handleReplySubmit = (questionId: string) => {
     if(!replyContent.trim() || !user) return;
-     addCommunityAnswer(questionId, {
+     const result = addCommunityAnswer(questionId, {
       answer: replyContent,
       author: user.name,
       isAdvocate: user.isAdvocate,
     });
     setReplyingTo(null);
     setReplyContent('');
+
+    if (result) {
+        toast({
+            title: 'Reply Posted!',
+            description: `A notification has been sent to the question author.`,
+        });
+    }
   };
 
   const handleAwardPoint = (questionId: string, answerId: string, advocateName: string) => {
     givePointToAdvocate(advocateName, rating, questionId, answerId);
     toast({
       title: 'Points Awarded!',
-      description: `You awarded ${rating} points to ${advocateName}.`,
+      description: `You awarded ${rating} points to ${advocateName}. They have been notified.`,
     });
     setAwardingTo(null);
   };

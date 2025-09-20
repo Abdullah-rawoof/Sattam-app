@@ -25,6 +25,7 @@ import {
   LogOut,
   Search,
   UserCircle,
+  Users,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { useAuth, useLogout } from '@/hooks/use-auth';
@@ -40,7 +41,7 @@ const navItems = [
 ];
 
 const secondaryNavItemsLoggedIn = (isAdvocate: boolean) => [
-    ...(isAdvocate ? [{ href: '/client-messages', label: 'Client Messages', icon: MessageSquare }] : []),
+    ...(isAdvocate ? [{ href: '/client-messages', label: 'Client Messages', icon: MessageSquare }] : [{ href: '/following', label: 'Following', icon: Users }]),
     { href: '/profile', label: 'Profile', icon: UserCircle },
     { href: '#', label: 'Logout', icon: LogOut, action: 'logout' }
 ];

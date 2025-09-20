@@ -17,6 +17,7 @@ import {
   MessageSquare,
   HelpCircle,
   History,
+  UserX,
 } from 'lucide-react';
 import { advocates as initialAdvocates, communityQuestions as initialCommunityQuestions } from '@/lib/data';
 import { Button } from '@/components/ui/button';
@@ -24,11 +25,13 @@ import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 
 export function AdvocateDashboard() {
   const { user } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
   const [advocates, setAdvocates] = useState(initialAdvocates);
   const [communityQuestions, setCommunityQuestions] = useState(initialCommunityQuestions);
 
@@ -68,6 +71,14 @@ export function AdvocateDashboard() {
   const handleClientClick = (advocate: any) => {
     router.push(`/client-messages?advocateId=${advocate.rank}`);
   };
+
+  const handleRemoveFollower = (followerName: string) => {
+    toast({
+        title: 'Follower Removed (Mock)',
+        description: `${followerName} has been removed from your client list.`
+    })
+    // In a real app, this would trigger a state update
+  }
 
 
   return (
@@ -165,7 +176,7 @@ export function AdvocateDashboard() {
           </section>
           
           {/* Client Management Section */}
-          <section className="space-y-8">
+           <section>
               <h2 className="text-2xl font-bold font-headline mb-4">Client Management</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card>
@@ -188,20 +199,26 @@ export function AdvocateDashboard() {
                     <CardHeader>
                       <CardTitle className="text-lg">My Clients</CardTitle>
                       <CardDescription>
-                          Click a client to view their messages and activity.
+                          View your list of clients and manage them.
                       </CardDescription>
                   </CardHeader>
-                    <CardContent className="space-y-3 max-h-96 overflow-y-auto">
+                    <CardContent className="space-y-1 max-h-96 overflow-y-auto">
                       {followers.map(follower => (
-                          <button key={follower.name} onClick={() => handleClientClick(follower.advocate)} className="w-full text-left p-2 rounded-md hover:bg-secondary">
-                            <div className="flex items-center gap-3">
-                                <Avatar className="h-9 w-9">
-                                    <AvatarImage src={follower.avatar} alt={follower.name} data-ai-hint="person"/>
-                                    <AvatarFallback>{follower.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <p className="font-medium text-sm">{follower.name}</p>
-                            </div>
-                          </button>
+                          <div key={follower.name} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary">
+                            <button onClick={() => handleClientClick(follower.advocate)} className="w-full text-left">
+                                <div className="flex items-center gap-3">
+                                    <Avatar className="h-9 w-9">
+                                        <AvatarImage src={follower.avatar} alt={follower.name} data-ai-hint="person"/>
+                                        <AvatarFallback>{follower.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <p className="font-medium text-sm">{follower.name}</p>
+                                </div>
+                            </button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRemoveFollower(follower.name)}>
+                                <UserX className="h-4 w-4 text-destructive" />
+                                <span className="sr-only">Remove Follower</span>
+                            </Button>
+                          </div>
                       ))}
                     </CardContent>
                 </Card>

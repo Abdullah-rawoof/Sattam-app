@@ -17,7 +17,7 @@ import {
   Users,
   Search,
 } from 'lucide-react';
-import { advocates } from '@/lib/data';
+import { advocates as initialAdvocates } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
@@ -29,7 +29,7 @@ import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-type Advocate = (typeof advocates)[0];
+type Advocate = (typeof initialAdvocates)[0];
 
 const ChatWindow = ({
   advocate,
@@ -209,6 +209,25 @@ export default function ClientMessagesPage() {
   const [messages, setMessages] = useState<any[]>([]);
   const { user } = useAuth();
   const searchParams = useSearchParams();
+  const [advocates, setAdvocates] = useState(initialAdvocates);
+
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const storedAdvocates = localStorage.getItem('snk_advocates');
+      if (storedAdvocates) {
+        setAdvocates(JSON.parse(storedAdvocates));
+      }
+    };
+
+    handleStorageChange();
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
   const recentMessages = [
     {
@@ -232,7 +251,7 @@ export default function ClientMessagesPage() {
     setActiveChat(advocate);
     setMessages((currentMessages) => {
         // Only add the initial greeting if the chat is new/empty
-        if(currentMessages.length === 0 || currentMessages.some(m => m.advocate?.rank !== advocate.rank)) {
+        if(currentMessages.length === 0 || currentMessages.every(m => m.advocate?.rank !== advocate.rank)) {
             return [
                 {
                     sender: 'Advocate',
@@ -242,7 +261,7 @@ export default function ClientMessagesPage() {
                 },
             ];
         }
-        return currentMessages;
+        return currentMessages.filter(m => m.advocate?.rank === advocate.rank || m.sender !== 'Advocate');
     });
   }, []);
 
@@ -254,9 +273,9 @@ export default function ClientMessagesPage() {
             handleSelectChat(advocate);
         }
     }
-  }, [searchParams, handleSelectChat]);
+  }, [searchParams, handleSelectChat, advocates]);
 
-  if (!user || !user.isAdvocate) {
+  if (!user) {
     return (
         <>
             <Header title="Client Messages" />
@@ -264,11 +283,11 @@ export default function ClientMessagesPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Access Denied</CardTitle>
-                        <CardDescription>This page is for advocates only.</CardDescription>
+                        <CardDescription>You must be logged in to view messages.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Button asChild>
-                            <Link href="/advocate/login">Login as Advocate</Link>
+                            <Link href="/user/login?redirect=/client-messages">Login</Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -276,6 +295,8 @@ export default function ClientMessagesPage() {
         </>
     )
   }
+
+  const chatList = user.isAdvocate ? recentMessages : advocates.map(adv => ({name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv}));
 
   return (
     <>
@@ -291,7 +312,7 @@ export default function ClientMessagesPage() {
               </div>
             </div>
             <div className="flex-grow overflow-y-auto">
-              {recentMessages.map((msg, index) => (
+              {chatList.map((msg, index) => (
                 <button
                   key={index}
                   className={`w-full text-left p-4 border-b hover:bg-secondary/50 ${activeChat?.name === msg.advocate.name ? 'bg-secondary' : ''}`}

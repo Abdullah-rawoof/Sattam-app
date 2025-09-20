@@ -5,6 +5,7 @@ import { BookOpen, Scale, FileText, Gavel, Landmark } from 'lucide-react';
 
 const ADVOCATES_KEY = 'snk_advocates';
 const QUESTIONS_KEY = 'snk_communityQuestions';
+const USER_FOLLOWS_KEY = 'snk_userFollows';
 
 const initialAdvocates = [
   {
@@ -116,6 +117,7 @@ const setToStorage = <T>(key: string, value: T) => {
 
 export let advocates = getFromStorage(ADVOCATES_KEY, initialAdvocates);
 export let communityQuestions = getFromStorage(QUESTIONS_KEY, initialCommunityQuestions);
+export let userFollows = getFromStorage(USER_FOLLOWS_KEY, ['Aarav Sharma', 'Priya Singh']); // Mock initial follows
 
 if (!isServer) {
     // This makes sure that if the data is not in local storage, we set it.
@@ -124,6 +126,9 @@ if (!isServer) {
     }
      if (!localStorage.getItem(QUESTIONS_KEY)) {
         setToStorage(QUESTIONS_KEY, initialCommunityQuestions);
+    }
+    if (!localStorage.getItem(USER_FOLLOWS_KEY)) {
+        setToStorage(USER_FOLLOWS_KEY, userFollows);
     }
 }
 
@@ -154,6 +159,23 @@ export const givePointToAdvocate = (advocateName: string, points: number, questi
         communityQuestions = currentQuestions;
     }
 }
+
+// Functions to manage user follows
+export const followAdvocate = (advocateName: string) => {
+  let currentFollows = getFromStorage(USER_FOLLOWS_KEY, []);
+  if (!currentFollows.includes(advocateName)) {
+    const updatedFollows = [...currentFollows, advocateName];
+    setToStorage(USER_FOLLOWS_KEY, updatedFollows);
+    userFollows = updatedFollows;
+  }
+};
+
+export const unfollowAdvocate = (advocateName: string) => {
+  let currentFollows = getFromStorage(USER_FOLLOWS_KEY, []);
+  const updatedFollows = currentFollows.filter(name => name !== advocateName);
+  setToStorage(USER_FOLLOWS_KEY, updatedFollows);
+  userFollows = updatedFollows;
+};
 
 
 export const legalDocuments = [

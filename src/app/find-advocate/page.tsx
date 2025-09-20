@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Header } from '@/components/layout/header';
 import { Input } from '@/components/ui/input';
 import {
@@ -15,8 +15,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, UserPlus, Send, MessageCircle, Star, ImagePlus, X, Users } from 'lucide-react';
-import { advocates } from '@/lib/data';
+import { Search, UserPlus, Send, MessageCircle, Star, ImagePlus, X, Users, UserCheck } from 'lucide-react';
+import { advocates as initialAdvocates, userFollows as initialUserFollows, followAdvocate, unfollowAdvocate } from '@/lib/data';
 import {
   Dialog,
   DialogContent,
@@ -29,8 +29,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
-type Advocate = (typeof advocates)[0];
+type Advocate = (typeof initialAdvocates)[0];
 
 export const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
   const [messages, setMessages] = useState([
@@ -165,11 +166,15 @@ export const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
 };
 
 
-const AdvocateProfileCard = ({ advocate }: { advocate: Advocate }) => {
-  const [isFollowing, setIsFollowing] = useState(false);
+const AdvocateProfileCard = ({ advocate, isFollowing, onFollowToggle }: { advocate: Advocate, isFollowing: boolean, onFollowToggle: (name: string) => void }) => {
   const { user } = useAuth();
+  const router = useRouter();
   
   const canMessage = !user?.isAdvocate || user.name !== advocate.name;
+
+  const handleMessageClick = () => {
+    router.push(`/client-messages?advocateId=${advocate.rank}`)
+  }
 
   return (
     <Card>
@@ -197,22 +202,21 @@ const AdvocateProfileCard = ({ advocate }: { advocate: Advocate }) => {
         </div>
       </CardHeader>
       <CardFooter className="gap-2">
-        <Button
-          onClick={() => setIsFollowing(!isFollowing)}
-          variant={isFollowing ? 'outline' : 'default'}
-        >
-          <UserPlus className="mr-2 h-4 w-4" />
-          {isFollowing ? 'Following' : 'Follow'}
-        </Button>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="secondary" disabled={!canMessage}>
+        {user && !user.isAdvocate && (
+            <Button
+              onClick={() => onFollowToggle(advocate.name)}
+              variant={isFollowing ? 'outline' : 'default'}
+            >
+              {isFollowing ? <UserCheck className="mr-2 h-4 w-4" /> : <UserPlus className="mr-2 h-4 w-4" />}
+              {isFollowing ? 'Following' : 'Follow'}
+            </Button>
+        )}
+        {canMessage && (
+             <Button variant="secondary" onClick={handleMessageClick}>
               <MessageCircle className="mr-2 h-4 w-4" />
               Message
             </Button>
-          </DialogTrigger>
-          {canMessage && <MockChatClient advocate={advocate} />}
-        </Dialog>
+        )}
       </CardFooter>
     </Card>
   );
@@ -220,6 +224,31 @@ const AdvocateProfileCard = ({ advocate }: { advocate: Advocate }) => {
 
 export default function FindAdvocatePage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [advocates, setAdvocates] = useState(initialAdvocates);
+  const [userFollows, setUserFollows] = useState(initialUserFollows);
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const storedAdvocates = localStorage.getItem('snk_advocates');
+      if (storedAdvocates) setAdvocates(JSON.parse(storedAdvocates));
+      
+      const storedFollows = localStorage.getItem('snk_userFollows');
+      if (storedFollows) setUserFollows(JSON.parse(storedFollows));
+    };
+
+    handleStorageChange();
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  const handleFollowToggle = (advocateName: string) => {
+    if (userFollows.includes(advocateName)) {
+      unfollowAdvocate(advocateName);
+    } else {
+      followAdvocate(advocateName);
+    }
+  };
+
 
   const filteredAdvocates = advocates.filter(
     (advocate) =>
@@ -259,7 +288,12 @@ export default function FindAdvocatePage() {
           <div className="grid gap-6 md:grid-cols-2">
             {filteredAdvocates.length > 0 ? (
               filteredAdvocates.map((advocate) => (
-                <AdvocateProfileCard key={advocate.rank} advocate={advocate} />
+                <AdvocateProfileCard 
+                  key={advocate.rank} 
+                  advocate={advocate}
+                  isFollowing={userFollows.includes(advocate.name)}
+                  onFollowToggle={handleFollowToggle}
+                />
               ))
             ) : (
               <p className="text-muted-foreground md:col-span-2 text-center">
