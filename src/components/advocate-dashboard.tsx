@@ -151,10 +151,10 @@ export function AdvocateDashboard() {
             </a>
         </section>
         
-        <div className="grid grid-cols-1 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* Answer History Section */}
-          <section id="answer-history">
+          <section id="answer-history" className="lg:col-span-2">
             <h2 className="text-2xl font-bold font-headline mb-4">Community Engagement</h2>
               <Card>
                 <CardHeader>
@@ -191,79 +191,81 @@ export function AdvocateDashboard() {
               </Card>
           </section>
           
-          {/* Follower Management Section */}
-           <section>
-              <h2 className="text-2xl font-bold font-headline mb-4">Follower Management</h2>
-                <Card>
-                    <CardHeader>
-                      <div className="flex justify-between items-center">
-                        <div>
-                            <CardTitle className="text-lg">Recent Followers</CardTitle>
-                            <CardDescription>
-                                A quick look at users who recently followed you.
-                            </CardDescription>
-                        </div>
-                         <Button asChild variant="secondary">
-                           <Link href="/advocate/followers">Manage All Followers</Link>
-                         </Button>
-                      </div>
-                  </CardHeader>
-                    <CardContent className="space-y-1">
-                      {followers.map(follower => (
-                          <div key={follower.name} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary">
-                            <button onClick={() => handleClientClick(follower)} className="w-full text-left">
-                                <div className="flex items-center gap-3">
-                                    <Avatar className="h-9 w-9">
-                                        <AvatarImage src={follower.avatar} alt={follower.name} data-ai-hint="person"/>
-                                        <AvatarFallback>{follower.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <p className="font-medium text-sm">{follower.name}</p>
-                                </div>
-                            </button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRemoveFollower(follower.name)}>
-                                <UserX className="h-4 w-4 text-destructive" />
-                                <span className="sr-only">Remove Follower</span>
-                            </Button>
-                          </div>
-                      ))}
-                    </CardContent>
-                     <CardContent>
-                      <Button asChild className="w-full">
-                          <Link href="/client-messages">
-                              <MessageSquare className="mr-2 h-4 w-4" />
-                              Open All Messages
-                          </Link>
-                      </Button>
-                  </CardContent>
-                </Card>
-          </section>
-
-          {/* Client Group Management Section */}
+          <div className="space-y-8">
+            {/* Follower Management Section */}
             <section>
-                <h2 className="text-2xl font-bold font-headline mb-4">Client Management</h2>
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg">Client Groups</CardTitle>
-                        <CardDescription>Organize your high-priority clients into groups for focused management. This is a mock-up feature.</CardDescription>
+                <h2 className="text-2xl font-bold font-headline mb-4">Follower Management</h2>
+                  <Card>
+                      <CardHeader>
+                        <div className="flex justify-between items-center">
+                          <div>
+                              <CardTitle className="text-lg">Recent Followers</CardTitle>
+                              <CardDescription>
+                                  A quick look at users who recently followed you.
+                              </CardDescription>
+                          </div>
+                           <Button asChild variant="secondary" size="sm">
+                             <Link href="/advocate/followers">Manage All</Link>
+                           </Button>
+                        </div>
                     </CardHeader>
-                    <CardContent className="space-y-2">
-                        {clientGroupData.map(group => (
-                            <div key={group.name} className="flex items-center justify-between p-3 rounded-lg border">
-                                <div className="flex items-center gap-3">
-                                    <Briefcase className="h-5 w-5 text-primary"/>
-                                    <div>
-                                        <p className="font-semibold">{group.name}</p>
-                                        <p className="text-sm text-muted-foreground">{group.count} clients</p>
-                                    </div>
-                                </div>
-                                <Button asChild variant="outline" size="sm">
-                                    <Link href="/client-messages">View Group</Link>
-                                </Button>
+                      <CardContent className="space-y-1">
+                        {followers.map(follower => (
+                            <div key={follower.name} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary">
+                              <button onClick={() => handleClientClick(follower)} className="w-full text-left">
+                                  <div className="flex items-center gap-3">
+                                      <Avatar className="h-9 w-9">
+                                          <AvatarImage src={follower.avatar} alt={follower.name} data-ai-hint="person"/>
+                                          <AvatarFallback>{follower.name.charAt(0)}</AvatarFallback>
+                                      </Avatar>
+                                      <p className="font-medium text-sm">{follower.name}</p>
+                                  </div>
+                              </button>
+                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRemoveFollower(follower.name)}>
+                                  <UserX className="h-4 w-4 text-destructive" />
+                                  <span className="sr-only">Remove Follower</span>
+                              </Button>
                             </div>
                         ))}
+                      </CardContent>
+                       <CardContent>
+                        <Button asChild className="w-full">
+                            <Link href="/client-messages">
+                                <MessageSquare className="mr-2 h-4 w-4" />
+                                Open All Messages
+                            </Link>
+                        </Button>
                     </CardContent>
-                </Card>
+                  </Card>
             </section>
+
+            {/* Client Group Management Section */}
+              <section>
+                  <h2 className="text-2xl font-bold font-headline mb-4">Client Management</h2>
+                  <Card>
+                      <CardHeader>
+                          <CardTitle className="text-lg">Client Groups</CardTitle>
+                          <CardDescription>Organize your clients into groups for focused management.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
+                          {clientGroupData.map(group => (
+                              <div key={group.name} className="flex items-center justify-between p-3 rounded-lg border">
+                                  <div className="flex items-center gap-3">
+                                      <Briefcase className="h-5 w-5 text-primary"/>
+                                      <div>
+                                          <p className="font-semibold">{group.name}</p>
+                                          <p className="text-sm text-muted-foreground">{group.count} {group.count === 1 ? 'client' : 'clients'}</p>
+                                      </div>
+                                  </div>
+                                  <Button asChild variant="outline" size="sm">
+                                      <Link href="/client-messages">View Group</Link>
+                                  </Button>
+                              </div>
+                          ))}
+                      </CardContent>
+                  </Card>
+              </section>
+          </div>
 
         </div>
       </main>
