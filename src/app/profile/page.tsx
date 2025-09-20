@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -16,7 +17,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { advocates as initialAdvocates, communityQuestions as initialCommunityQuestions } from '@/lib/data';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Loader2, UserCircle, Edit, Check, X, Camera, Star, Users, HelpCircle } from 'lucide-react';
+import { Loader2, UserCircle, Edit, Check, X, Camera, Star, Users, HelpCircle, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -157,7 +158,10 @@ export default function ProfilePage() {
                             )
                         )}
                         {!isViewingOwnProfile && user && !user.isAdvocate && (
-                            <Button onClick={() => router.push(`/client-messages?advocateId=${advocateDetails.rank}`)}>Message</Button>
+                            <Button onClick={() => router.push(`/messages?advocateId=${advocateDetails.rank}`)}>
+                                <MessageCircle className="mr-2"/>
+                                Message
+                            </Button>
                         )}
                         </div>
                     </div>

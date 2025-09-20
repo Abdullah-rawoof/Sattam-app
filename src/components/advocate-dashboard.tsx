@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -80,7 +81,7 @@ export function AdvocateDashboard() {
   }));
   
   const handleClientClick = (follower: any) => {
-    router.push(`/client-messages`);
+    router.push(`/client-hub`);
   };
 
   const handleRemoveFollower = (followerName: string) => {
@@ -230,9 +231,9 @@ export function AdvocateDashboard() {
                       </CardContent>
                        <CardContent>
                         <Button asChild className="w-full">
-                            <Link href="/client-messages">
+                            <Link href="/client-hub">
                                 <MessageSquare className="mr-2 h-4 w-4" />
-                                Open All Messages
+                                Open Client Hub
                             </Link>
                         </Button>
                     </CardContent>
@@ -258,7 +259,7 @@ export function AdvocateDashboard() {
                                       </div>
                                   </div>
                                   <Button asChild variant="outline" size="sm">
-                                      <Link href="/client-messages">View Group</Link>
+                                      <Link href="/client-hub">View Group</Link>
                                   </Button>
                               </div>
                           ))}

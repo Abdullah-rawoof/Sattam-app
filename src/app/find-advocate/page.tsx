@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -174,7 +175,7 @@ const AdvocateProfileCard = ({ advocate, isFollowing, onFollowToggle }: { advoca
   const canMessage = !user?.isAdvocate || user.name !== advocate.name;
 
   const handleMessageClick = () => {
-    router.push(`/client-messages?advocateId=${advocate.rank}`)
+    router.push(`/messages?advocateId=${advocate.rank}`)
   }
 
   return (

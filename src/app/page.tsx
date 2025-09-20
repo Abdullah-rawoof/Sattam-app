@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Header } from '@/components/layout/header';
@@ -113,7 +114,7 @@ export default function Home() {
   }))
 
   const handleChatClick = (advocate: any) => {
-    router.push(`/client-messages?advocateId=${advocate.rank}`);
+    router.push(`/messages?advocateId=${advocate.rank}`);
   };
 
   return (
