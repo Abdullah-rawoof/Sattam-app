@@ -120,7 +120,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header title="Dashboard" />
-      <main className="flex-1 p-4 md:p-8">
+      <main className="flex-1 p-4 md:p-8 fade-in-up">
         <section className="bg-card rounded-lg shadow-sm p-8 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1">
             <h1 className="text-4xl font-bold font-headline text-primary mb-4">
@@ -132,7 +132,7 @@ export default function Home() {
             </p>
             <div className="flex gap-4">
               <Button asChild size="lg">
-                <Link href="/ai-assistant">Get Started</Link>
+                <Link href="/getting-started">Get Started</Link>
               </Button>
                {!isLoggedIn && (
                 <Button asChild size="lg" variant="outline">
@@ -229,9 +229,10 @@ export default function Home() {
         <section className="mt-8">
           <h2 className="text-3xl font-bold font-headline mb-6">Features</h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature) => (
+            {features.map((feature, index) => (
               <Link href={feature.href} key={feature.title} className="group">
-                <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
+                <Card className="h-full transition-all duration-300 group-hover:shadow-lg group-hover:-translate-y-1"
+                    style={{ animationDelay: `${index * 100}ms` }}>
                   <CardHeader className="flex flex-row items-start gap-4">
                     <div className="bg-primary/10 p-3 rounded-md">
                       {feature.icon}

@@ -81,4 +81,27 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Add this for page transition animations */
+  .fade-in-up {
+    animation: fadeInUp 0.5s ease-out forwards;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer components {
+  /* Frosted glass effect for card headers */
+  .frosted-glass {
+    @apply bg-card/60 backdrop-blur-lg;
+  }
 }

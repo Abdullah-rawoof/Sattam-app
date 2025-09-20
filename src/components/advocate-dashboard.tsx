@@ -20,6 +20,7 @@ import {
   History,
   UserX,
   Briefcase,
+  MessagesSquare,
 } from 'lucide-react';
 import { advocates as initialAdvocates, communityQuestions as initialCommunityQuestions, clientGroups as initialClientGroups } from '@/lib/data';
 import { Button } from '@/components/ui/button';
@@ -95,13 +96,13 @@ export function AdvocateDashboard() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header title="Advocate Dashboard" />
-      <main className="flex-1 p-4 md:p-8">
+      <main className="flex-1 p-4 md:p-8 fade-in-up">
         <h1 className="text-3xl font-bold font-headline mb-6">
           Welcome, {advocateDetails.name}
         </h1>
         
         {/* Stats Section */}
-        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
+        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-5 mb-8">
             <Link href="/leaderboard" className="group">
               <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -135,6 +136,18 @@ export function AdvocateDashboard() {
                 <CardContent>
                   <div className="text-2xl font-bold">+{followers.length}</div>
                   <p className="text-xs text-muted-foreground">People following you</p>
+                </CardContent>
+              </Card>
+            </Link>
+             <Link href="/advocate/common-chats" className="group">
+              <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Common Chats</CardTitle>
+                  <MessagesSquare className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">New</div>
+                  <p className="text-xs text-muted-foreground">Chats from non-clients</p>
                 </CardContent>
               </Card>
             </Link>

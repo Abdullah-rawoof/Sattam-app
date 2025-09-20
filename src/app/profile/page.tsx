@@ -116,7 +116,7 @@ export default function ProfilePage() {
      return (
         <>
         <Header title="Advocate Profile" />
-        <main className="p-4 md:p-8">
+        <main className="p-4 md:p-8 fade-in-up">
             <div className="max-w-3xl mx-auto">
             <Card>
                 <form onSubmit={handleSave}>
@@ -214,7 +214,7 @@ export default function ProfilePage() {
   return (
     <>
       <Header title="My Profile" />
-      <main className="p-4 md:p-8">
+      <main className="p-4 md:p-8 fade-in-up">
         <div className="max-w-3xl mx-auto">
           <Card>
              <form onSubmit={handleSave}>
