@@ -18,10 +18,15 @@ import {
   Gavel,
   MessageSquare,
   History,
+  UserCheck,
+  MessageCircle,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { advocates } from '@/lib/data';
+
 
 export default function Home() {
   const { isLoggedIn, user } = useAuth();
@@ -79,6 +84,12 @@ export default function Home() {
     },
   ];
 
+  const followedAdvocates = advocates.slice(0, 2); // Mock: user follows top 2 advocates
+  const recentChats = [
+    { advocate: advocates[1], lastMessage: 'Thank you for your advice!', href: '/find-advocate' },
+    { advocate: advocates[3], lastMessage: 'Can we schedule a call?', href: '/find-advocate' },
+  ];
+
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -115,6 +126,57 @@ export default function Home() {
             />
           </div>
         </section>
+
+        {isLoggedIn && !user?.isAdvocate && (
+          <div className="mt-8 grid gap-8 lg:grid-cols-2">
+            <section>
+              <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-2"><UserCheck /> Followed Advocates</h2>
+              <div className="space-y-4">
+                {followedAdvocates.map((advocate) => (
+                  <Link href={'/find-advocate'} key={advocate.rank} className="group">
+                    <Card className="transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
+                      <CardHeader className="flex flex-row items-center gap-4 p-4">
+                        <Avatar className="h-12 w-12">
+                          <AvatarImage src={advocate.avatarUrl} alt={advocate.name} data-ai-hint="person portrait" />
+                          <AvatarFallback>
+                            {advocate.name.split(' ').map((n) => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-bold">{advocate.name}</p>
+                          <p className="text-sm text-muted-foreground">{advocate.expertise}</p>
+                        </div>
+                      </CardHeader>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-2"><MessageCircle /> Recent Chats</h2>
+               <div className="space-y-4">
+                {recentChats.map((chat) => (
+                   <Link href={chat.href} key={chat.advocate.rank} className="group">
+                    <Card className="transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
+                      <CardHeader className="flex flex-row items-center gap-4 p-4">
+                         <Avatar className="h-12 w-12">
+                          <AvatarImage src={chat.advocate.avatarUrl} alt={chat.advocate.name} data-ai-hint="person portrait" />
+                          <AvatarFallback>
+                            {chat.advocate.name.split(' ').map((n) => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-bold">{chat.advocate.name}</p>
+                          <p className="text-sm text-muted-foreground truncate">&quot;{chat.lastMessage}&quot;</p>
+                        </div>
+                      </CardHeader>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
 
         {isLoggedIn && (
           <section className="mt-8">

@@ -27,9 +27,10 @@ import Link from 'next/link';
 import { LogIn, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const formSchema = z.object({
-  email: z.string().email('Please enter a valid email address.'),
+  email: z.string().min(1, 'Username/Email is required.'),
   password: z.string().min(1, 'Password is required.'),
 });
 
@@ -38,6 +39,8 @@ type FormValues = z.infer<typeof formSchema>;
 export default function AdvocateLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -49,15 +52,26 @@ export default function AdvocateLoginPage() {
 
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
-    // MOCK LOGIN: In a real app, you would call an authentication service.
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.log('Login attempt:', values);
-    toast({
-      title: 'Login Successful',
-      description: 'Redirecting to your dashboard...',
-    });
-    // In a real app, you would redirect the user upon successful login.
-    // e.g., router.push('/advocate/dashboard');
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    if (values.email === 'sample' && values.password === 'sample') {
+       if (typeof window !== 'undefined') {
+        localStorage.setItem('user', JSON.stringify({ name: 'Sample Advocate', isAdvocate: true }));
+      }
+      toast({
+        title: 'Login Successful',
+        description: 'You are now logged in as a sample advocate.',
+      });
+      const redirect = searchParams.get('redirect') || '/';
+      router.push(redirect);
+    } else {
+       toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Invalid credentials. Use sample/sample for demo.',
+      });
+    }
+    
     setIsLoading(false);
   }
 
@@ -72,7 +86,8 @@ export default function AdvocateLoginPage() {
               Advocate Portal
             </CardTitle>
             <CardDescription>
-              Access your professional dashboard.
+              Access your professional dashboard. <br/>
+              (Hint: Use username <strong>sample</strong> and password <strong>sample</strong>)
             </CardDescription>
           </CardHeader>
           <Form {...form}>
@@ -83,11 +98,10 @@ export default function AdvocateLoginPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email Address</FormLabel>
+                      <FormLabel>Username or Email</FormLabel>
                       <FormControl>
                         <Input
-                          type="email"
-                          placeholder="you@advocate.com"
+                          placeholder="sample"
                           {...field}
                         />
                       </FormControl>
