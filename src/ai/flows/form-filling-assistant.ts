@@ -14,6 +14,9 @@ import {z} from 'genkit';
 const FormFillingAssistantInputSchema = z.object({
   formName: z.string().describe('The name of the legal form to fill out.'),
   userInput: z.string().describe('The user input or question about the form.'),
+   photoDataUri: z.string().optional().describe(
+      "An optional photo of the form, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
 });
 export type FormFillingAssistantInput = z.infer<typeof FormFillingAssistantInputSchema>;
 
@@ -42,6 +45,12 @@ const formFillingAssistantPrompt = ai.definePrompt({
 
   The user is asking for help with the form: {{{formName}}}.
   The user's specific question is: {{{userInput}}}
+
+  {{#if photoDataUri}}
+  The user has provided an image of the form. Use it as the primary reference.
+  Photo: {{media url=photoDataUri}}
+  {{/if}}
+
 
   Generate a comprehensive guide with the following structure:
   1. A 'guide' array with step-by-step instructions for each part of the form. Each step should include:

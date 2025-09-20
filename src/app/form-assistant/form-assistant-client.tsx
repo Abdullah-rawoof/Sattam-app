@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -28,8 +28,9 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Wand2, Loader2, Bot, FileUp, Globe } from 'lucide-react';
+import { Wand2, Loader2, Bot, FileUp, Globe, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 import {
   Accordion,
   AccordionContent,
@@ -53,6 +54,9 @@ type FormValues = z.infer<typeof formSchema>;
 export function FormAssistantClient() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<FormFillingAssistantOutput | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageDataUri, setImageDataUri] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
@@ -63,11 +67,33 @@ export function FormAssistantClient() {
     },
   });
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        const dataUri = loadEvent.target?.result as string;
+        setImageDataUri(dataUri);
+        setImagePreview(URL.createObjectURL(file));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setImagePreview(null);
+    setImageDataUri(null);
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  };
+
+
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
     setResult(null);
     try {
-      const output = await formFillingAssistant(values);
+      const output = await formFillingAssistant({...values, photoDataUri: imageDataUri || undefined});
       setResult(output);
     } catch (error) {
       console.error('AI Form Assistant Error:', error);
@@ -91,8 +117,7 @@ export function FormAssistantClient() {
             AI Form Assistant
           </CardTitle>
           <CardDescription>
-            Tell us which form you need help with and ask your question. Our AI
-            will provide a detailed, step-by-step guide.
+            Tell us which form you need help with and ask your question. Uploading an image of the form can provide better results.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -137,6 +162,30 @@ export function FormAssistantClient() {
                   </FormItem>
                 )}
               />
+              <div className="space-y-2">
+                  <FormLabel htmlFor="image-upload">Upload Form Image (Optional)</FormLabel>
+                  <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} ref={fileInputRef} />
+                   {imagePreview && (
+                    <div className="relative mt-2 w-48 h-48">
+                      <Image
+                        src={imagePreview}
+                        alt="Selected preview"
+                        layout="fill"
+                        objectFit="cover"
+                        className="rounded-md"
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-1 right-1 h-6 w-6"
+                        onClick={removeImage}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={isLoading}>

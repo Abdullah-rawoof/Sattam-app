@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview An AI agent that can explain legal topics, generate legal guides, or answer questions.
+ * @fileOverview An AI agent that can explain legal topics, generate legal guides, or answer questions, optionally using an image.
  *
  * - aiAssistant - A function that provides a simplified explanation, a step-by-step guide, or an answer.
  * - AiAssistantInput - The input type for the aiAssistant function.
@@ -13,6 +13,9 @@ import {z} from 'genkit';
 
 const AiAssistantInputSchema = z.object({
   request: z.string().describe('The user\'s request, which could be a topic to explain, a situation for a guide, or a specific question.'),
+  photoDataUri: z.string().optional().describe(
+      "An optional photo of a document or situation, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
 });
 export type AiAssistantInput = z.infer<typeof AiAssistantInputSchema>;
 
@@ -32,8 +35,12 @@ const aiAssistantPrompt = ai.definePrompt({
   prompt: `You are a helpful AI assistant for Indian law. You can explain legal topics, generate step-by-step guides, or answer specific questions.
 
   The user's request is: {{{request}}}
+  {{#if photoDataUri}}
+  The user has also provided an image for context.
+  Photo: {{media url=photoDataUri}}
+  {{/if}}
 
-  Analyze the user's request.
+  Analyze the user's request and the provided image (if any).
   - If the user is asking for an explanation of a topic, provide a simplified explanation.
   - If the user is asking for a guide for a situation, provide a practical, step-by-step guide.
   - If the user is asking a direct question, provide a clear, simplified answer.

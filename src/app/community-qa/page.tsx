@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import {
@@ -13,23 +13,53 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { communityQuestions, addCommunityQuestion, addCommunityAnswer } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, MessageSquare, Send } from 'lucide-react';
+import { CheckCircle, MessageSquare, Send, X, Paperclip } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
+import Image from 'next/image';
 
 export default function CommunityQAPage() {
   const [questions, setQuestions] = useState(communityQuestions);
   const [newQuestion, setNewQuestion] = useState('');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState('');
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageDataUri, setImageDataUri] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   const { isLoggedIn, user } = useAuth();
   const router = useRouter();
 
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        const dataUri = loadEvent.target?.result as string;
+        // For demonstration, we'll store the object URL for preview.
+        // In a real app, you would upload this `dataUri` or the file to a server
+        // and store the returned URL.
+        setImageDataUri(dataUri);
+        setImagePreview(URL.createObjectURL(file));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setImagePreview(null);
+    setImageDataUri(null);
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  };
 
   const handleQuestionSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,9 +68,16 @@ export default function CommunityQAPage() {
       return;
     }
     if (!newQuestion.trim() || !user) return;
-    addCommunityQuestion({ question: newQuestion, author: user.name });
+    addCommunityQuestion({ 
+        question: newQuestion, 
+        author: user.name, 
+        // In a real app, `imageDataUri` would be uploaded and the resulting URL stored.
+        // For this mock, we'll use the client-side preview URL.
+        imageUrl: imagePreview 
+    });
     setQuestions([...communityQuestions]);
     setNewQuestion('');
+    removeImage();
   };
   
   const handleReplySubmit = (questionId: string) => {
@@ -77,11 +114,11 @@ export default function CommunityQAPage() {
               </CardTitle>
               <CardDescription>
                 Post your legal question and get answers from the community and
-                verified advocates.
+                verified advocates. You can also upload an image.
               </CardDescription>
             </CardHeader>
             <form onSubmit={handleQuestionSubmit}>
-              <CardContent>
+              <CardContent className="space-y-4">
                 <div className="grid w-full gap-1.5">
                   <Label htmlFor="new-question">Your Question</Label>
                   <Textarea
@@ -98,6 +135,31 @@ export default function CommunityQAPage() {
                     </p>
                   )}
                 </div>
+                 <div className="space-y-2">
+                  <Label htmlFor="image-upload">Upload Image (Optional)</Label>
+                    <div className="flex items-center gap-2">
+                        <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} ref={fileInputRef} disabled={!isLoggedIn} className="max-w-xs"/>
+                    </div>
+                  {imagePreview && (
+                    <div className="relative mt-2 w-48 h-48">
+                      <Image
+                        src={imagePreview}
+                        alt="Selected preview"
+                        fill
+                        className="rounded-md object-cover"
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-1 right-1 h-6 w-6"
+                        onClick={removeImage}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </CardContent>
               <CardFooter>
                 <Button type="submit" disabled={!isLoggedIn || !newQuestion.trim()}>Post Question</Button>
@@ -110,8 +172,17 @@ export default function CommunityQAPage() {
             {questions.map((q) => (
               <Card key={q.id}>
                 <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <p className="text-lg font-medium">{q.question}</p>
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="flex-grow">
+                        <p className="text-lg font-medium">{q.question}</p>
+                        {q.imageUrl && (
+                            <div className="mt-4">
+                                <a href={q.imageUrl} target="_blank" rel="noopener noreferrer">
+                                    <Image src={q.imageUrl} alt="User uploaded image for question" width={300} height={200} className="rounded-md object-cover"/>
+                                </a>
+                            </div>
+                        )}
+                    </div>
                      <div className="text-xs text-muted-foreground text-right whitespace-nowrap">
                         <p>Asked by {q.author}</p>
                         <p>{formatTimestamp(q.timestamp)}</p>

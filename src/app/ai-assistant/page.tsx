@@ -11,16 +11,44 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Bot, Loader2, Scale } from 'lucide-react';
-import { useState, FormEvent } from 'react';
+import { Bot, Loader2, Scale, Upload, X } from 'lucide-react';
+import { useState, FormEvent, useRef } from 'react';
 import { aiAssistant } from '@/ai/flows/ai-assistant-flow';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import Image from 'next/image';
+
 
 export default function AiAssistantPage() {
-  const [request, setRequest] = useState('');
+  const [request, setRequest] =useState('');
   const [response, setResponse] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageDataUri, setImageDataUri] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        const dataUri = loadEvent.target?.result as string;
+        setImageDataUri(dataUri);
+        setImagePreview(URL.createObjectURL(file));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setImagePreview(null);
+    setImageDataUri(null);
+    if(fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  };
+
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -30,7 +58,7 @@ export default function AiAssistantPage() {
     setResponse('');
 
     try {
-      const output = await aiAssistant({ request });
+      const output = await aiAssistant({ request, photoDataUri: imageDataUri || undefined });
       setResponse(output.response);
     } catch (error) {
       console.error('AI Assistant Error:', error);
@@ -56,12 +84,12 @@ export default function AiAssistantPage() {
                 Ask the AI Assistant
               </CardTitle>
               <CardDescription>
-                Get simplified explanations for legal topics, request a step-by-step guide, or ask a specific question about Indian law.
+                Get simplified explanations for legal topics, request a step-by-step guide, or ask a specific question about Indian law. You can also upload an image for more context.
               </CardDescription>
             </CardHeader>
             <form onSubmit={handleSubmit}>
-              <CardContent>
-                <div className="grid w-full gap-1.5">
+              <CardContent className="space-y-4">
+                 <div className="grid w-full gap-1.5">
                   <Label htmlFor="request">Your Request</Label>
                   <Textarea
                     placeholder="e.g., 'Explain GST', 'Guide me on renting a property', or 'What is the penalty for...' "
@@ -73,6 +101,30 @@ export default function AiAssistantPage() {
                   <p className="text-sm text-muted-foreground">
                     Enter a topic to explain, a situation for a guide, or a question to answer.
                   </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="image-upload">Upload Image (Optional)</Label>
+                  <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} ref={fileInputRef} />
+                   {imagePreview && (
+                    <div className="relative mt-2 w-48 h-48">
+                      <Image
+                        src={imagePreview}
+                        alt="Selected preview"
+                        layout="fill"
+                        objectFit="cover"
+                        className="rounded-md"
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-1 right-1 h-6 w-6"
+                        onClick={removeImage}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </CardContent>
               <CardContent>

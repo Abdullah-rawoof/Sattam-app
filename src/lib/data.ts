@@ -138,6 +138,7 @@ export let communityQuestions = [
     author: 'Concerned Citizen',
     question: 'My landlord is refusing to return my security deposit after I moved out, even though there are no damages. What can I do?',
     timestamp: '2024-05-20T10:30:00Z',
+    imageUrl: 'https://picsum.photos/seed/deposit-issue/300/200',
     answers: [
       {
         id: 'a1',
@@ -153,6 +154,7 @@ export let communityQuestions = [
     author: 'Small Business Owner',
     question: 'I am starting a small online business. Do I need to register for GST right away?',
     timestamp: '2024-05-19T15:00:00Z',
+    imageUrl: null,
     answers: [
        {
         id: 'a2',
