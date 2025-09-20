@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -67,10 +68,9 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
   const handleSend = () => {
     if (!input.trim() && !imagePreview) return;
     
-    const isAdvocateSpeaking = user?.isAdvocate && user.name === advocate.name;
-    const senderName = isAdvocateSpeaking ? advocate.name : 'You';
-
-    setMessages([...messages, { sender: senderName, text: input, image: imagePreview }]);
+    const senderName = user?.isAdvocate && user.name === advocate.name ? 'Advocate' : 'You';
+    
+    setMessages(prev => [...prev, { sender: senderName, text: input, image: imagePreview }]);
     setInput('');
     removeImage();
 
@@ -80,7 +80,7 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
         setTimeout(() => {
             setMessages(prev => [...prev, { sender: 'Advocate', text: 'Thank you for your message. I am reviewing it now and will get back to you shortly.', image: null }]);
         }, 1500)
-    } else if (isAdvocateSpeaking) {
+    } else if (senderName === 'Advocate') {
         // Mock reply from user
         setTimeout(() => {
             setMessages(prev => [...prev, { sender: 'You', text: 'Thank you for your quick reply!', image: null }]);
@@ -112,7 +112,7 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
             <div
               key={index}
               className={`flex flex-col ${
-                msg.sender === 'You' ? 'items-end' : 'items-start'
+                msg.sender === 'Advocate' ? 'items-start' : 'items-end'
               }`}
             >
               <div
@@ -167,7 +167,7 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
           </Button>
         </div>
       </div>
-       {user?.isAdvocate && user.name === advocate.name && (
+       {user?.isAdvocate && (
         <Button variant="outline" onClick={handleAddToGroup}>
           <Users className="mr-2 h-4 w-4" />
           Move to Client Group
@@ -182,7 +182,6 @@ const AdvocateProfileCard = ({ advocate }: { advocate: Advocate }) => {
   const [isFollowing, setIsFollowing] = useState(false);
   const { user } = useAuth();
   
-  // An advocate cannot message themselves.
   const canMessage = !user?.isAdvocate || user.name !== advocate.name;
 
   return (

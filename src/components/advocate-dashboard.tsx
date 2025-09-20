@@ -32,7 +32,6 @@ export function AdvocateDashboard() {
   }, 0);
   // Mock data
   const followers = 120; 
-  const recentFollowers = advocates.slice(2, 5);
   const recentMessages = [
     { name: 'Ravi Kumar', message: 'Can we discuss my property case?' },
     { name: 'Sunita Devi', message: 'Thank you for the advice on GST!' },
@@ -95,6 +94,10 @@ export function AdvocateDashboard() {
           <section className="lg:col-span-2">
              <h2 className="text-2xl font-bold font-headline mb-4">Community Questions</h2>
              <Card>
+                <CardHeader>
+                    <CardTitle className="text-lg">Unanswered Questions</CardTitle>
+                    <CardDescription>Respond to these questions to help the community and earn points.</CardDescription>
+                </CardHeader>
                 <CardContent className="p-4 space-y-6">
                     {communityQuestions.filter(q => !q.answers.some(a => a.isAdvocate)).slice(0, 3).map(q => (
                         <div key={q.id} className="p-4 border rounded-lg">

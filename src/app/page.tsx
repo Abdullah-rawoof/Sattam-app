@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Header } from '@/components/layout/header';
@@ -19,7 +20,6 @@ import {
   MessageSquare,
   History,
   UserCheck,
-  MessageCircle,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -160,7 +160,7 @@ export default function Home() {
               </div>
             </section>
             <section>
-              <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-2"><MessageCircle /> Recent Chats</h2>
+              <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-2"><MessageSquare /> Recent Chats</h2>
                <div className="space-y-4">
                 {recentChats.map((chat) => (
                    <Link href={chat.href} key={chat.advocate.rank} className="group">
