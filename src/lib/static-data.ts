@@ -115,7 +115,7 @@ export const officialLawLinks = [
   {
     title: 'Rent Control Acts (State-wise)',
     description: 'State-specific acts governing rent and tenancy.',
-    href: 'https://indiankanoon.org/search/?formInput=rent%20control%20act',
+    href: 'https://zeus.firm.in/articles-and-publications/research-papers/rent-control-law-in-india',
   },
   {
     title: 'RBI Guidelines',

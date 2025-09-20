@@ -117,15 +117,11 @@ export const ChatWindow = ({
      // The user being chatted with is derived from the advocate prop, but in a real app
      // this would be a user object. We'll use the advocate's name as a stand-in for the user's name.
      // This is a simplification for the demo.
-     const chatUser = messages.find(m => m.sender !== advocate.name)?.sender || 'Unknown User';
+     const chatUser = messages.find(m => m.user?.name)?.user?.name || 'Unknown User';
      
      // In a real application, you'd likely get the user's actual name/ID from the chat session.
-     // For this mock, let's assume the chat is with one of the followers. We'll find a follower to move.
-     const followers = ['Ravi Kumar', 'Sunita Devi', 'Amit Patel', 'Priya Sharma'];
-     const userToMove = followers.find(f => messages.some(m => m.sender === f)) || advocate.name;
-
-
-     addUserToClientGroup(userToMove, group);
+     // For this mock, we'll use the user associated with the active chat.
+     addUserToClientGroup(chatUser, group);
 
      toast({
       title: 'User Moved',

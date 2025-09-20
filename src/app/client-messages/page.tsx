@@ -111,7 +111,7 @@ export default function MessagesPage() {
                     </CardHeader>
                     <CardContent>
                         <Button asChild>
-                            <Link href={"/user/login?redirect=/messages"}>Login</Link>
+                            <Link href={"/user/login?redirect=/client-messages"}>Login</Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -121,7 +121,7 @@ export default function MessagesPage() {
   }
 
   if (isLoggedIn && user?.isAdvocate) {
-     router.replace('/client-hub');
+     router.replace('/advocate/common-chats');
      return null;
   }
 

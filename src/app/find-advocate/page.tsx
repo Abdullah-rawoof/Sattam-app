@@ -18,154 +18,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Search, UserPlus, Send, MessageCircle, Star, ImagePlus, X, Users, UserCheck } from 'lucide-react';
 import { advocates as initialAdvocates, userFollows as initialUserFollows, followAdvocate, unfollowAdvocate } from '@/lib/data';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import Image from 'next/image';
-import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 type Advocate = (typeof initialAdvocates)[0];
-
-export const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
-  const [messages, setMessages] = useState([
-    {
-      sender: 'Advocate',
-      text: `Hello! You've connected with ${advocate.name}. How can I assist you today? Please note, this is a mock chat for demonstration.`,
-      image: null,
-    },
-  ]);
-  const [input, setInput] = useState('');
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const { user } = useAuth();
-  const { toast } = useToast();
-
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (loadEvent) => {
-        setImagePreview(loadEvent.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const removeImage = () => {
-    setImagePreview(null);
-    if(fileInputRef.current) {
-        fileInputRef.current.value = '';
-    }
-  };
-
-  const handleSend = () => {
-    if (!input.trim() && !imagePreview) return;
-    
-    const senderName = user?.isAdvocate ? 'Advocate' : 'You';
-    
-    setMessages(prev => [...prev, { sender: senderName, text: input, image: imagePreview }]);
-    setInput('');
-    removeImage();
-  };
-  
-  const handleAddToGroup = () => {
-    toast({
-      title: 'Action Mocked',
-      description: `This user has been added to a client group for easier management.`,
-    });
-  };
-
-  return (
-    <DialogContent className="sm:max-w-[425px]">
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-            <MessageCircle />
-            Chat with {advocate.name}
-        </DialogTitle>
-        <DialogDescription>
-          This is a mock chat. Messages are not saved.
-        </DialogDescription>
-      </DialogHeader>
-      <div className="space-y-4">
-        <div className="h-96 overflow-y-auto p-4 border rounded-md bg-secondary/50 space-y-4">
-          {messages.map((msg, index) => (
-            <div
-              key={index}
-              className={`flex flex-col ${
-                msg.sender === 'Advocate' ? 'items-start' : 'items-end'
-              }`}
-            >
-              <div
-                className={`rounded-lg px-4 py-2 max-w-[80%] ${
-                  msg.sender === 'You'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-background'
-                }`}
-              >
-                {msg.text && <p>{msg.text}</p>}
-                {msg.image && (
-                    <div className="mt-2">
-                        <Image src={msg.image} alt="Sent image" width={200} height={150} className="rounded-md"/>
-                    </div>
-                )}
-              </div>
-               <p className="text-xs text-muted-foreground mt-1 px-1">
-                {msg.sender === 'Advocate' ? advocate.name : msg.sender}
-              </p>
-            </div>
-          ))}
-        </div>
-        { imagePreview && (
-            <div className="relative w-32 h-24">
-                <Image src={imagePreview} alt="Preview" fill className="rounded-md object-cover" />
-                <Button variant="destructive" size="icon" className="absolute -top-2 -right-2 h-6 w-6" onClick={removeImage}>
-                    <X className="h-4 w-4" />
-                </Button>
-            </div>
-        )}
-        <div className="flex gap-2">
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your message..."
-            className="flex-1"
-            rows={1}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-              }
-            }}
-          />
-          <Button variant="ghost" size="icon" onClick={() => fileInputRef.current?.click()}>
-            <ImagePlus />
-            <span className="sr-only">Upload Image</span>
-          </Button>
-          <Input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleImageChange} />
-          <Button onClick={handleSend} disabled={!input.trim() && !imagePreview}>
-            <Send className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-       {user?.isAdvocate && (
-        <Button variant="outline" onClick={handleAddToGroup}>
-          <Users className="mr-2 h-4 w-4" />
-          Move to Client Group
-        </Button>
-      )}
-    </DialogContent>
-  );
-};
 
 
 const AdvocateProfileCard = ({ advocate, isFollowing, onFollowToggle }: { advocate: Advocate, isFollowing: boolean, onFollowToggle: (name: string) => void }) => {
@@ -175,7 +32,11 @@ const AdvocateProfileCard = ({ advocate, isFollowing, onFollowToggle }: { advoca
   const canMessage = !user?.isAdvocate || user.name !== advocate.name;
 
   const handleMessageClick = () => {
-    router.push(`/client-messages?advocateId=${advocate.rank}`)
+    if (user?.isAdvocate) {
+      router.push(`/advocate/common-chats?userId=${advocate.name}`)
+    } else {
+      router.push(`/client-messages?advocateId=${advocate.rank}`)
+    }
   }
 
   return (
