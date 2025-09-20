@@ -119,66 +119,78 @@ export default function CommunityQAPage() {
       <Header title="Community Q&A" />
       <main className="p-4 md:p-8">
         <div className="max-w-4xl mx-auto grid gap-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-headline flex items-center gap-2">
-                <MessageSquare className="text-primary" />
-                Ask the Community
-              </CardTitle>
-              <CardDescription>
-                Post your legal question and get answers from the community and
-                verified advocates. You can also upload an image.
-              </CardDescription>
-            </CardHeader>
-            <form onSubmit={handleQuestionSubmit}>
-              <CardContent className="space-y-4">
-                <div className="grid w-full gap-1.5">
-                  <Label htmlFor="new-question">Your Question</Label>
-                  <Textarea
-                    id="new-question"
-                    placeholder="Type your question here..."
-                    value={newQuestion}
-                    onChange={(e) => setNewQuestion(e.target.value)}
-                    rows={4}
-                    disabled={!isLoggedIn}
-                  />
-                  {!isLoggedIn && (
-                     <p className="text-sm text-muted-foreground">
-                       Please <Link href="/user/login?redirect=/community-qa" className="underline">log in</Link> to post a question.
-                    </p>
-                  )}
-                </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="image-upload">Upload Image (Optional)</Label>
-                    <div className="flex items-center gap-2">
-                        <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} ref={fileInputRef} disabled={!isLoggedIn} className="max-w-xs"/>
-                    </div>
-                  {imagePreview && (
-                    <div className="relative mt-2 w-48 h-48">
-                      <Image
-                        src={imagePreview}
-                        alt="Selected preview"
-                        fill
-                        className="rounded-md object-cover"
-                      />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        className="absolute top-1 right-1 h-6 w-6"
-                        onClick={removeImage}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-              <CardFooter>
-                <Button type="submit" disabled={!isLoggedIn || !newQuestion.trim()}>Post Question</Button>
-              </CardFooter>
-            </form>
-          </Card>
+          {isLoggedIn && !user?.isAdvocate && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-headline flex items-center gap-2">
+                  <MessageSquare className="text-primary" />
+                  Ask the Community
+                </CardTitle>
+                <CardDescription>
+                  Post your legal question and get answers from the community and
+                  verified advocates. You can also upload an image.
+                </CardDescription>
+              </CardHeader>
+              <form onSubmit={handleQuestionSubmit}>
+                <CardContent className="space-y-4">
+                  <div className="grid w-full gap-1.5">
+                    <Label htmlFor="new-question">Your Question</Label>
+                    <Textarea
+                      id="new-question"
+                      placeholder="Type your question here..."
+                      value={newQuestion}
+                      onChange={(e) => setNewQuestion(e.target.value)}
+                      rows={4}
+                      disabled={!isLoggedIn}
+                    />
+                    {!isLoggedIn && (
+                      <p className="text-sm text-muted-foreground">
+                        Please <Link href="/user/login?redirect=/community-qa" className="underline">log in</Link> to post a question.
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="image-upload">Upload Image (Optional)</Label>
+                      <div className="flex items-center gap-2">
+                          <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} ref={fileInputRef} disabled={!isLoggedIn} className="max-w-xs"/>
+                      </div>
+                    {imagePreview && (
+                      <div className="relative mt-2 w-48 h-48">
+                        <Image
+                          src={imagePreview}
+                          alt="Selected preview"
+                          fill
+                          className="rounded-md object-cover"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute top-1 right-1 h-6 w-6"
+                          onClick={removeImage}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+                <CardFooter>
+                  <Button type="submit" disabled={!isLoggedIn || !newQuestion.trim()}>Post Question</Button>
+                </CardFooter>
+              </form>
+            </Card>
+          )}
+
+          {!isLoggedIn && (
+            <Card className="text-center p-8">
+              <CardTitle className="font-headline">Join the Conversation</CardTitle>
+              <CardDescription className="my-4">You need to be logged in to ask questions.</CardDescription>
+              <Button asChild>
+                <Link href="/user/login?redirect=/community-qa">Login to Post</Link>
+              </Button>
+            </Card>
+          )}
 
           <div className="space-y-6">
             <h2 className="text-2xl font-bold font-headline">Recent Questions</h2>
@@ -247,8 +259,8 @@ export default function CommunityQAPage() {
                       <Button onClick={() => setReplyingTo(q.id)}>Reply as Advocate</Button>
                     )
                   ) : null }
-                   {isLoggedIn && !user?.isAdvocate && (
-                     <p className="text-sm text-muted-foreground text-center">Only verified advocates can reply to questions.</p>
+                   {isLoggedIn && !user?.isAdvocate && q.answers.filter(a => a.isAdvocate).length > 0 && (
+                     <p className="text-sm text-muted-foreground text-center">Verified advocates have already replied to this question.</p>
                   )}
                   {!isLoggedIn && (
                      <Button asChild variant="outline">

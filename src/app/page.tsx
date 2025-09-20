@@ -26,10 +26,17 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { advocates } from '@/lib/data';
+import { AdvocateDashboard } from '@/components/advocate-dashboard';
 
 
 export default function Home() {
   const { isLoggedIn, user } = useAuth();
+
+  if(isLoggedIn && user?.isAdvocate) {
+    return <AdvocateDashboard />;
+  }
+
+
   const features = [
     {
       title: 'AI Assistant',
