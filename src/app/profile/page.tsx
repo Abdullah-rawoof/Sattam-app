@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
@@ -16,13 +16,17 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { advocates } from '@/lib/data';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Loader2, UserCircle } from 'lucide-react';
+import { Loader2, UserCircle, X } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function ProfilePage() {
   const { user, isLoggedIn } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   // In a real app, you'd fetch this data. We'll find it from our mock data.
   const advocateDetails = user?.isAdvocate
@@ -31,6 +35,17 @@ export default function ProfilePage() {
 
   const [name, setName] = useState(user?.name || '');
   const [expertise, setExpertise] = useState(advocateDetails?.expertise || '');
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        setImagePreview(loadEvent.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,10 +104,11 @@ export default function ProfilePage() {
             <CardContent className="space-y-6">
                 <div className="flex items-center gap-4">
                     <Avatar className="h-20 w-20">
-                        <AvatarImage src={advocateDetails?.avatarUrl} />
+                        <AvatarImage src={imagePreview || advocateDetails?.avatarUrl} />
                         <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
-                     <Button variant="outline" size="sm">Change Picture</Button>
+                     <Button variant="outline" size="sm" type="button" onClick={() => fileInputRef.current?.click()}>Change Picture</Button>
+                     <Input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleImageChange} />
                 </div>
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
