@@ -67,16 +67,23 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
   const handleSend = () => {
     if (!input.trim() && !imagePreview) return;
     
-    const senderName = user?.isAdvocate ? advocate.name : 'You';
+    const isAdvocateSpeaking = user?.isAdvocate && user.name === advocate.name;
+    const senderName = isAdvocateSpeaking ? advocate.name : 'You';
 
     setMessages([...messages, { sender: senderName, text: input, image: imagePreview }]);
     setInput('');
     removeImage();
 
-    // Mock reply from advocate if user sends message
+    // Mock reply logic
     if (senderName === 'You') {
+        // Mock reply from advocate
         setTimeout(() => {
             setMessages(prev => [...prev, { sender: 'Advocate', text: 'Thank you for your message. I am reviewing it now and will get back to you shortly.', image: null }]);
+        }, 1500)
+    } else if (isAdvocateSpeaking) {
+        // Mock reply from user
+        setTimeout(() => {
+            setMessages(prev => [...prev, { sender: 'You', text: 'Thank you for your quick reply!', image: null }]);
         }, 1500)
     }
   };
@@ -84,7 +91,7 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
   const handleAddToGroup = () => {
     toast({
       title: 'Action Mocked',
-      description: 'This user has been added to your client group for easier management.',
+      description: `This user has been added to a client group for easier management.`,
     });
   };
 
@@ -123,7 +130,7 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
                 )}
               </div>
                <p className="text-xs text-muted-foreground mt-1 px-1">
-                {msg.sender}
+                {msg.sender === 'Advocate' ? advocate.name : msg.sender}
               </p>
             </div>
           ))}
@@ -160,7 +167,7 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
           </Button>
         </div>
       </div>
-       {user?.isAdvocate && (
+       {user?.isAdvocate && user.name === advocate.name && (
         <Button variant="outline" onClick={handleAddToGroup}>
           <Users className="mr-2 h-4 w-4" />
           Move to Client Group
@@ -173,6 +180,10 @@ const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
 
 const AdvocateProfileCard = ({ advocate }: { advocate: Advocate }) => {
   const [isFollowing, setIsFollowing] = useState(false);
+  const { user } = useAuth();
+  
+  // An advocate cannot message themselves.
+  const canMessage = !user?.isAdvocate || user.name !== advocate.name;
 
   return (
     <Card>
@@ -209,12 +220,12 @@ const AdvocateProfileCard = ({ advocate }: { advocate: Advocate }) => {
         </Button>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="secondary">
+            <Button variant="secondary" disabled={!canMessage}>
               <MessageCircle className="mr-2 h-4 w-4" />
               Message
             </Button>
           </DialogTrigger>
-          <MockChatClient advocate={advocate} />
+          {canMessage && <MockChatClient advocate={advocate} />}
         </Dialog>
       </CardFooter>
     </Card>
