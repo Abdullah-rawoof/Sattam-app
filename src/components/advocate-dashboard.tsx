@@ -76,7 +76,6 @@ export function AdvocateDashboard() {
   ]
   
   const handleClientClick = (follower: any) => {
-    // This is a mock interaction. In a real app, you might go to a client detail page.
     router.push(`/client-messages`);
   };
 
@@ -85,7 +84,6 @@ export function AdvocateDashboard() {
         title: 'Follower Removed (Mock)',
         description: `${followerName} has been removed from your client list.`
     })
-    // In a real app, this would trigger a state update
   }
 
 
@@ -135,7 +133,7 @@ export function AdvocateDashboard() {
                 </CardContent>
               </Card>
             </Link>
-           <a href="#answer-history" className="group">
+           <a href="#answer-history" className="group cursor-pointer">
              <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Answers Provided</CardTitle>

@@ -28,8 +28,53 @@ import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
 type Advocate = (typeof initialAdvocates)[0];
+
+const MoveToGroupDialog = ({ open, onOpenChange, advocate, onConfirm }: { open: boolean, onOpenChange: (open: boolean) => void, advocate: Advocate, onConfirm: (group: string) => void }) => {
+    const [selectedGroup, setSelectedGroup] = useState('High-Profile Cases');
+
+    const handleConfirm = () => {
+        onConfirm(selectedGroup);
+        onOpenChange(false);
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Move User to Client Group</DialogTitle>
+                    <DialogDescription>
+                        Select a client group for this user. This helps you organize your communications.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    <RadioGroup defaultValue={selectedGroup} onValueChange={setSelectedGroup}>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="High-Profile Cases" id="r1" />
+                            <Label htmlFor="r1">High-Profile Cases</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Corporate Retainers" id="r2" />
+                            <Label htmlFor="r2">Corporate Retainers</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Pro Bono" id="r3" />
+                            <Label htmlFor="r3">Pro Bono</Label>
+                        </div>
+                    </RadioGroup>
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+                    <Button onClick={handleConfirm}>Move to Group</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 const ChatWindow = ({
   advocate,
@@ -45,6 +90,8 @@ const ChatWindow = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
   const { toast } = useToast();
+  const [isGroupDialogOpen, setIsGroupDialogOpen] = useState(false);
+
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -67,26 +114,33 @@ const ChatWindow = ({
   const handleSend = () => {
     if (!input.trim() && !imagePreview) return;
 
-    const senderName = user?.isAdvocate ? 'Advocate' : 'You';
+    const senderName = user?.isAdvocate ? advocate.name : 'You';
 
     const newMessages = [
       ...messages,
-      { sender: senderName, text: input, image: imagePreview },
+      { sender: senderName, text: input, image: imagePreview, advocate },
     ];
     setMessages(newMessages);
     setInput('');
     removeImage();
   };
 
-  const handleAddToGroup = () => {
-    toast({
-      title: 'Action Mocked',
-      description: `This user has been added to a client group for easier management.`,
+  const handleConfirmMove = (group: string) => {
+     toast({
+      title: 'User Moved',
+      description: `The user has been added to the "${group}" group for easier management.`,
     });
-  };
+  }
+
 
   return (
     <div className="flex flex-col h-full">
+      <MoveToGroupDialog
+        open={isGroupDialogOpen}
+        onOpenChange={setIsGroupDialogOpen}
+        advocate={advocate}
+        onConfirm={handleConfirmMove}
+        />
       <div className="flex-shrink-0 p-4 border-b flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Avatar>
@@ -104,7 +158,7 @@ const ChatWindow = ({
           </div>
         </div>
         {user?.isAdvocate && (
-          <Button variant="outline" size="sm" onClick={handleAddToGroup}>
+          <Button variant="outline" size="sm" onClick={() => setIsGroupDialogOpen(true)}>
             <Users className="mr-2 h-4 w-4" />
             Move to Client Group
           </Button>
@@ -115,7 +169,7 @@ const ChatWindow = ({
           <div
             key={index}
             className={`flex flex-col ${
-              msg.sender === 'Advocate' ? 'items-start' : 'items-end'
+              msg.sender === advocate.name ? 'items-start' : 'items-end'
             }`}
           >
             <div
@@ -139,7 +193,7 @@ const ChatWindow = ({
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-1 px-1">
-              {msg.sender === 'Advocate' ? advocate.name : msg.sender}
+              {msg.sender === advocate.name ? advocate.name : msg.sender}
             </p>
           </div>
         ))}
@@ -210,6 +264,7 @@ export default function ClientMessagesPage() {
   const { user } = useAuth();
   const searchParams = useSearchParams();
   const [advocates, setAdvocates] = useState(initialAdvocates);
+  const router = useRouter();
 
 
   useEffect(() => {
@@ -229,39 +284,22 @@ export default function ClientMessagesPage() {
     };
   }, []);
 
-  const recentMessages = [
-    {
-      name: 'Ravi Kumar',
-      message: 'Can we discuss my property case?',
-      advocate: advocates[1],
-    },
-    {
-      name: 'Sunita Devi',
-      message: 'Thank you for the advice on GST!',
-      advocate: advocates[3],
-    },
-    {
-      name: 'Amit Patel',
-      message: 'Need help with a rent agreement.',
-      advocate: advocates[0],
-    },
-  ];
-  
   const handleSelectChat = useCallback((advocate: Advocate) => {
     setActiveChat(advocate);
     setMessages((currentMessages) => {
         // Only add the initial greeting if the chat is new/empty
-        if(currentMessages.length === 0 || currentMessages.every(m => m.advocate?.rank !== advocate.rank)) {
+        const chatHistory = currentMessages.filter(m => m.advocate?.rank === advocate.rank);
+        if (chatHistory.length === 0) {
             return [
                 {
-                    sender: 'Advocate',
+                    sender: advocate.name,
                     text: `Hello! You've connected with ${advocate.name}. How can I assist you today? Please note, this is a mock chat for demonstration.`,
                     image: null,
                     advocate,
                 },
             ];
         }
-        return currentMessages.filter(m => m.advocate?.rank === advocate.rank || m.sender !== 'Advocate');
+        return chatHistory;
     });
   }, []);
 
@@ -287,7 +325,7 @@ export default function ClientMessagesPage() {
                     </CardHeader>
                     <CardContent>
                         <Button asChild>
-                            <Link href="/user/login?redirect=/client-messages">Login</Link>
+                            <Link href={user?.isAdvocate ? "/advocate/login?redirect=/client-messages" : "/user/login?redirect=/client-messages"}>Login</Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -295,6 +333,24 @@ export default function ClientMessagesPage() {
         </>
     )
   }
+
+  const recentMessages = [
+    {
+      name: 'Ravi Kumar',
+      message: 'Can we discuss my property case?',
+      advocate: advocates[1],
+    },
+    {
+      name: 'Sunita Devi',
+      message: 'Thank you for the advice on GST!',
+      advocate: advocates[3],
+    },
+    {
+      name: 'Amit Patel',
+      message: 'Need help with a rent agreement.',
+      advocate: advocates[0],
+    },
+  ];
 
   const chatList = user.isAdvocate ? recentMessages : advocates.map(adv => ({name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv}));
 
@@ -343,7 +399,11 @@ export default function ClientMessagesPage() {
           {/* Chat Window */}
           <div className="bg-card">
             {activeChat ? (
-              <ChatWindow advocate={activeChat} messages={messages} setMessages={setMessages} />
+              <ChatWindow 
+                advocate={activeChat} 
+                messages={messages.filter(m => m.advocate?.rank === activeChat.rank)} 
+                setMessages={setMessages} 
+               />
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-center text-muted-foreground">
                 <MessageSquare className="h-16 w-16 mb-4" />
