@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { legalDocuments, officialLawLinks } from '@/lib/data';
+import { legalDocuments, officialLawLinks } from '@/lib/static-data';
 import Link from 'next/link';
 import { Gavel, FileText, Download, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
