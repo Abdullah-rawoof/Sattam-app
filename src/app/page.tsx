@@ -27,16 +27,10 @@ export default function Home() {
   const { isLoggedIn, user } = useAuth();
   const features = [
     {
-      title: 'Legal AI Assistant',
-      description: 'Explain topics, get step-by-step guides.',
+      title: 'AI Assistant',
+      description: 'Explain topics, get step-by-step guides, and ask questions.',
       icon: <Scale className="h-8 w-8 text-primary" />,
-      href: '/legal-ai-assistant',
-    },
-    {
-      title: 'Interactive Q&A',
-      description: 'Get answers to your legal questions.',
-      icon: <HelpCircle className="h-8 w-8 text-primary" />,
-      href: '/interactive-qa',
+      href: '/ai-assistant',
     },
     {
       title: 'Form Assistant',
@@ -93,7 +87,7 @@ export default function Home() {
         <section className="bg-card rounded-lg shadow-sm p-8 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1">
             <h1 className="text-4xl font-bold font-headline text-primary mb-4">
-              Welcome {isLoggedIn && user ? `back, ${user.name}` : 'to Vidhi Mitra'}
+              Welcome {isLoggedIn && user ? `back, ${user.name}` : 'to SNK'}
             </h1>
             <p className="text-lg text-muted-foreground mb-6">
               Your friendly guide to understanding Indian law. We simplify
@@ -101,7 +95,7 @@ export default function Home() {
             </p>
             <div className="flex gap-4">
               <Button asChild size="lg">
-                <Link href="/legal-ai-assistant">Get Started</Link>
+                <Link href="/ai-assistant">Get Started</Link>
               </Button>
                {!isLoggedIn && (
                 <Button asChild size="lg" variant="outline">

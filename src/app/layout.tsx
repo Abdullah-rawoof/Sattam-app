@@ -4,7 +4,7 @@ import { MainLayout } from '@/components/layout/main-layout';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Vidhi Mitra',
+  title: 'SNK',
   description: 'Your friendly guide to Indian legal matters.',
 };
 

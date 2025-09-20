@@ -31,8 +31,7 @@ import { useAuth, useLogout } from '@/hooks/use-auth';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/legal-ai-assistant', label: 'Legal AI Assistant', icon: Scale },
-  { href: '/interactive-qa', label: 'Interactive Q&A', icon: HelpCircle },
+  { href: '/ai-assistant', label: 'AI Assistant', icon: Scale },
   { href: '/form-assistant', label: 'Form Assistant', icon: FileText },
   { href: '/community-qa', label: 'Community Q&A', icon: MessageSquare },
   { href: '/legal-documents', label: 'Legal Resources', icon: Gavel },
@@ -94,7 +93,6 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                   <SidebarMenuButton
                     onClick={logout}
                     tooltip={item.label}
-                    isActive={pathname.startsWith(item.href)}
                   >
                     <item.icon />
                     <span>{item.label}</span>
