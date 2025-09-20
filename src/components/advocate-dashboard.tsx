@@ -66,7 +66,7 @@ export function AdvocateDashboard() {
     { name: 'Sunita Devi', avatar: 'https://picsum.photos/seed/follower2/100/100', advocate: initialAdvocates[3] },
     { name: 'Amit Patel', avatar: 'https://picsum.photos/seed/follower3/100/100', advocate: initialAdvocates[0] },
     { name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/follower4/100/100', advocate: initialAdvocates[2] },
-  ]
+  ].slice(0, 4);
   
   const handleClientClick = (advocate: any) => {
     router.push(`/client-messages?advocateId=${advocate.rank}`);
@@ -138,7 +138,6 @@ export function AdvocateDashboard() {
           {/* Community Engagement Section */}
           <section>
             <h2 className="text-2xl font-bold font-headline mb-4">Community Engagement</h2>
-            <div className="grid gap-6 md:grid-cols-1">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2"><History /> Your Answer History</CardTitle>
@@ -172,37 +171,26 @@ export function AdvocateDashboard() {
                     )}
                 </CardContent>
               </Card>
-            </div>
           </section>
           
           {/* Client Management Section */}
            <section>
               <h2 className="text-2xl font-bold font-headline mb-4">Client Management</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                      <CardTitle className="text-lg">Client Messages</CardTitle>
-                      <CardDescription>
-                          Manage and respond to client inquiries.
-                      </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                      <Button asChild className="w-full">
-                          <Link href="/client-messages">
-                              <MessageSquare className="mr-2 h-4 w-4" />
-                              Open Messages
-                          </Link>
-                      </Button>
-                  </CardContent>
-                </Card>
                 <Card>
                     <CardHeader>
-                      <CardTitle className="text-lg">My Clients</CardTitle>
-                      <CardDescription>
-                          View your list of clients and manage them.
-                      </CardDescription>
+                      <div className="flex justify-between items-center">
+                        <div>
+                            <CardTitle className="text-lg">Recent Followers</CardTitle>
+                            <CardDescription>
+                                A quick look at users who recently followed you.
+                            </CardDescription>
+                        </div>
+                         <Button asChild variant="secondary">
+                           <Link href="/advocate/followers">Manage All Followers</Link>
+                         </Button>
+                      </div>
                   </CardHeader>
-                    <CardContent className="space-y-1 max-h-96 overflow-y-auto">
+                    <CardContent className="space-y-1">
                       {followers.map(follower => (
                           <div key={follower.name} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary">
                             <button onClick={() => handleClientClick(follower.advocate)} className="w-full text-left">
@@ -221,8 +209,15 @@ export function AdvocateDashboard() {
                           </div>
                       ))}
                     </CardContent>
+                     <CardContent>
+                      <Button asChild className="w-full">
+                          <Link href="/client-messages">
+                              <MessageSquare className="mr-2 h-4 w-4" />
+                              Open All Messages
+                          </Link>
+                      </Button>
+                  </CardContent>
                 </Card>
-            </div>
           </section>
         </div>
       </main>
