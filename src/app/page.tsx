@@ -1,3 +1,5 @@
+'use client';
+
 import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
 import {
@@ -5,6 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardContent,
 } from '@/components/ui/card';
 import {
   BookOpen,
@@ -14,11 +17,14 @@ import {
   Trophy,
   Gavel,
   MessageSquare,
+  History,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function Home() {
+  const { isLoggedIn, user } = useAuth();
   const features = [
     {
       title: 'Legal AI Assistant',
@@ -45,7 +51,7 @@ export default function Home() {
       href: '/community-qa',
     },
     {
-      title: 'Legal Documents',
+      title: 'Legal Resources',
       description: 'View and download common legal documents.',
       icon: <Gavel className="h-8 w-8 text-primary" />,
       href: '/legal-documents',
@@ -58,6 +64,28 @@ export default function Home() {
     },
   ];
 
+  const recentActivities = [
+    {
+      action: 'Asked a question in Community Q&A:',
+      details: '"My landlord is refusing to return my security deposit..."',
+      href: '/community-qa',
+      timestamp: '2 days ago',
+    },
+    {
+      action: 'Used the Form Assistant for:',
+      details: '"Residential Rent Agreement"',
+      href: '/form-assistant',
+      timestamp: '3 days ago',
+    },
+    {
+      action: 'Viewed a Legal Document:',
+      details: '"General Affidavit"',
+      href: '/legal-documents/affidavit-general',
+      timestamp: '5 days ago',
+    },
+  ];
+
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header title="Dashboard" />
@@ -65,7 +93,7 @@ export default function Home() {
         <section className="bg-card rounded-lg shadow-sm p-8 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1">
             <h1 className="text-4xl font-bold font-headline text-primary mb-4">
-              Welcome to Vidhi Mitra
+              Welcome {isLoggedIn && user ? `back, ${user.name}` : 'to Vidhi Mitra'}
             </h1>
             <p className="text-lg text-muted-foreground mb-6">
               Your friendly guide to understanding Indian law. We simplify
@@ -73,11 +101,13 @@ export default function Home() {
             </p>
             <div className="flex gap-4">
               <Button asChild size="lg">
-                <Link href="/form-assistant">Get Started</Link>
+                <Link href="/legal-ai-assistant">Get Started</Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/advocate/login">Advocate Login</Link>
-              </Button>
+               {!isLoggedIn && (
+                <Button asChild size="lg" variant="outline">
+                  <Link href="/user/login">User Login</Link>
+                </Button>
+              )}
             </div>
           </div>
           <div className="flex-shrink-0">
@@ -91,6 +121,28 @@ export default function Home() {
             />
           </div>
         </section>
+
+        {isLoggedIn && (
+          <section className="mt-8">
+            <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-2"><History /> Recent Activity</h2>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {recentActivities.map((activity, index) => (
+                <Link href={activity.href} key={index} className="group">
+                <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
+                    <CardHeader>
+                      <CardDescription>{activity.action}</CardDescription>
+                      <CardTitle className="font-headline text-base">{activity.details}</CardTitle>
+                    </CardHeader>
+                     <CardContent>
+                      <p className="text-xs text-muted-foreground">{activity.timestamp}</p>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
 
         <section className="mt-8">
           <h2 className="text-3xl font-bold font-headline mb-6">Features</h2>

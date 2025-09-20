@@ -64,7 +64,7 @@ export default function UserLoginPage() {
         title: 'Login Successful',
         description: 'You are now logged in as Sample User.',
       });
-      const redirect = searchParams.get('redirect') || '/community-qa';
+      const redirect = searchParams.get('redirect') || '/';
       router.push(redirect);
     } else {
       toast({
@@ -141,6 +141,12 @@ export default function UserLoginPage() {
                   )}
                 </Button>
                  <div className="text-center text-sm">
+                  Don't have an account?{' '}
+                  <Link href="/user/signup" className="underline">
+                    Sign Up
+                  </Link>
+                </div>
+                 <div className="text-center text-sm mt-2">
                   Are you an advocate?{' '}
                   <Link href="/advocate/login" className="underline">
                     Login here

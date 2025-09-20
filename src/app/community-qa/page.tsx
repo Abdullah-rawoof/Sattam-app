@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import {
@@ -19,39 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, MessageSquare, Send } from 'lucide-react';
 import Link from 'next/link';
-
-type User = {
-  name: string;
-  isAdvocate: boolean;
-};
-
-// Mock auth state hook
-const useAuth = () => {
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        try {
-          const parsedUser = JSON.parse(storedUser);
-          setUser(parsedUser);
-        } catch (e) {
-          console.error('Failed to parse user from localStorage', e);
-          setUser(null);
-        }
-      } else {
-        // MOCK: Default to a logged-in advocate for demo purposes if no user found
-        // In a real app, this would be null
-         setUser({ name: 'Priya Singh', isAdvocate: true });
-      }
-    }
-  }, []);
-
-  const isLoggedIn = !!user;
-  return { isLoggedIn, user };
-};
-
+import { useAuth } from '@/hooks/use-auth';
 
 export default function CommunityQAPage() {
   const [questions, setQuestions] = useState(communityQuestions);
@@ -188,11 +156,15 @@ export default function CommunityQAPage() {
                     ) : (
                       <Button onClick={() => setReplyingTo(q.id)}>Reply as Advocate</Button>
                     )
-                  ) : !isLoggedIn ? (
+                  ) : null }
+                   {isLoggedIn && !user?.isAdvocate && (
+                     <p className="text-sm text-muted-foreground text-center">Only verified advocates can reply to questions.</p>
+                  )}
+                  {!isLoggedIn && (
                      <Button asChild variant="outline">
-                       <Link href="/advocate/login">Login as an Advocate to reply</Link>
+                       <Link href="/advocate/login?redirect=/community-qa">Login as an Advocate to reply</Link>
                     </Button>
-                  ) : null}
+                  )}
                 </CardFooter>
               </Card>
             ))}

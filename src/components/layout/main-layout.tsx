@@ -23,8 +23,11 @@ import {
   Gavel,
   MessageSquare,
   User,
+  UserPlus,
+  LogOut,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
+import { useAuth, useLogout } from '@/hooks/use-auth';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -36,14 +39,24 @@ const navItems = [
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
 ];
 
-const secondaryNavItems = [
+const secondaryNavItemsLoggedIn = [
+    { href: '#', label: 'Logout', icon: LogOut, action: 'logout' }
+];
+
+
+const secondaryNavItemsLoggedOut = [
   { href: '/user/login', label: 'User Login', icon: User },
+  { href: '/user/signup', label: 'User Signup', icon: UserPlus },
   { href: '/advocate/login', label: 'Advocate Login', icon: LogIn },
 ];
 
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { isLoggedIn } = useAuth();
+  const logout = useLogout();
+  
+  const secondaryNavItems = isLoggedIn ? secondaryNavItemsLoggedIn : secondaryNavItemsLoggedOut;
 
   return (
     <SidebarProvider>
@@ -78,7 +91,8 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             {secondaryNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
-                  asChild
+                  asChild={!item.action}
+                  onClick={item.action === 'logout' ? logout : undefined}
                   isActive={
                     item.href === '/'
                       ? pathname === item.href
@@ -86,10 +100,17 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                   }
                   tooltip={item.label}
                 >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
+                  {item.action ? (
+                     <button>
+                        <item.icon />
+                        <span>{item.label}</span>
+                    </button>
+                  ) : (
+                    <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                    </Link>
+                  )}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
