@@ -252,7 +252,9 @@ export function AdvocateDashboard() {
                                         <p className="text-sm text-muted-foreground">{group.count} clients</p>
                                     </div>
                                 </div>
-                                <Button variant="outline" size="sm">View Group</Button>
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href="/client-messages">View Group</Link>
+                                </Button>
                             </div>
                         ))}
                     </CardContent>
