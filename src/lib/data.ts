@@ -1,6 +1,6 @@
 import { BookOpen, Scale, FileText, Gavel, Landmark } from 'lucide-react';
 
-export const advocates = [
+export let advocates = [
   {
     rank: 1,
     name: 'Aarav Sharma',
@@ -37,6 +37,19 @@ export const advocates = [
     points: 820,
   },
 ];
+
+// Function to give points to an advocate
+export const givePointToAdvocate = (advocateName: string, points: number) => {
+    const advocate = advocates.find(a => a.name === advocateName);
+    if(advocate) {
+        advocate.points += points;
+        // Re-sort advocates by points to update rank
+        advocates.sort((a, b) => b.points - a.points);
+        advocates.forEach((adv, index) => {
+            adv.rank = index + 1;
+        });
+    }
+}
 
 export const legalDocuments = [
   {
@@ -201,3 +214,5 @@ export const addCommunityAnswer = (questionId: string, answer: any) => {
   }
   return null;
 }
+
+    

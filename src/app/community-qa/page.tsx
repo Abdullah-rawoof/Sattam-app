@@ -15,13 +15,15 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { communityQuestions, addCommunityQuestion, addCommunityAnswer } from '@/lib/data';
+import { communityQuestions, addCommunityQuestion, addCommunityAnswer, givePointToAdvocate } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, MessageSquare, Send, X, Paperclip } from 'lucide-react';
+import { CheckCircle, MessageSquare, Send, X, Paperclip, Star } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
+
 
 export default function CommunityQAPage() {
   const [questions, setQuestions] = useState(communityQuestions);
@@ -35,6 +37,7 @@ export default function CommunityQAPage() {
 
   const { isLoggedIn, user } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,6 +93,16 @@ export default function CommunityQAPage() {
     setQuestions([...communityQuestions]);
     setReplyingTo(null);
     setReplyContent('');
+  };
+
+  const handleAwardPoint = (advocateName: string) => {
+    givePointToAdvocate(advocateName, 10); // Award 10 points
+    toast({
+      title: 'Point Awarded!',
+      description: `You awarded 10 points to ${advocateName}.`,
+    });
+    // Here you might want to disable the button or visually indicate the point has been awarded.
+    // For this mock, we'll just show a toast.
   };
 
 
@@ -197,9 +210,16 @@ export default function CommunityQAPage() {
                         <AvatarFallback>{ans.author.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                           <p className="font-semibold">{ans.author}</p>
-                           {ans.isAdvocate && <Badge variant="secondary" className="gap-1"><CheckCircle className="h-3 w-3 text-green-600" /> Advocate</Badge>}
+                        <div className="flex items-center gap-2 mb-1 justify-between">
+                           <div className="flex items-center gap-2">
+                             <p className="font-semibold">{ans.author}</p>
+                             {ans.isAdvocate && <Badge variant="secondary" className="gap-1"><CheckCircle className="h-3 w-3 text-green-600" /> Advocate</Badge>}
+                           </div>
+                           {isLoggedIn && user?.name === q.author && ans.isAdvocate && (
+                            <Button size="sm" variant="outline" onClick={() => handleAwardPoint(ans.author)}>
+                              <Star className="mr-2 h-4 w-4 text-accent" /> Award Point
+                            </Button>
+                           )}
                         </div>
                         <p className="text-sm">{ans.answer}</p>
                         <p className="text-xs text-muted-foreground mt-2">{formatTimestamp(ans.timestamp)}</p>
@@ -217,8 +237,7 @@ export default function CommunityQAPage() {
                           onChange={(e) => setReplyContent(e.target.value)}
                         />
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="sm" onClick={() => setReplyingTo(null)}>Cancel</Button>
-                          <Button size="sm" onClick={() => handleReplySubmit(q.id)}>
+                          <Button variant="ghost" size="sm" onClick={() => setReplyingTo(null)}>Cancel</Button>                          <Button size="sm" onClick={() => handleReplySubmit(q.id)}>
                             <Send className="mr-2 h-4 w-4" />
                             Submit Reply
                           </Button>
@@ -245,3 +264,5 @@ export default function CommunityQAPage() {
     </>
   );
 }
+
+    
