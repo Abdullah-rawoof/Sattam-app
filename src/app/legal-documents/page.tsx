@@ -17,7 +17,7 @@ export default function LegalDocumentsPage() {
   return (
     <>
       <Header title="Legal Resources" />
-      <main className="p-4 md:p-8">
+      <main className="p-4 md:p-8 fade-in-up">
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="font-headline flex items-center gap-2">
@@ -31,7 +31,7 @@ export default function LegalDocumentsPage() {
           </CardHeader>
           <CardContent className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {legalDocuments.map((doc) => (
-              <Card key={doc.id} className="flex flex-col">
+              <Card key={doc.id} className="flex flex-col transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                 <CardHeader>
                   <CardTitle className="font-headline text-lg flex items-center gap-2">
                     <FileText className="h-5 w-5 text-accent" />

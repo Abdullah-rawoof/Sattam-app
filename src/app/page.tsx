@@ -26,8 +26,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { advocates, userFollows as initialUserFollows } from '@/lib/data';
-import { AdvocateDashboard } from '@/components/advocate-dashboard';
+import { advocates as initialAdvocates, userFollows as initialUserFollows } from '@/lib/data';
+import { AdvocateDashboard } from '@/app/advocate-dashboard';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -35,12 +35,15 @@ import { useRouter } from 'next/navigation';
 export default function Home() {
   const { isLoggedIn, user } = useAuth();
   const router = useRouter();
+  const [advocates, setAdvocates] = useState(initialAdvocates);
   const [userFollows, setUserFollows] = useState(initialUserFollows);
 
   useEffect(() => {
     const handleStorageChange = () => {
       const storedFollows = localStorage.getItem('snk_userFollows');
       if (storedFollows) setUserFollows(JSON.parse(storedFollows));
+      const storedAdvocates = localStorage.getItem('snk_advocates');
+      if(storedAdvocates) setAdvocates(JSON.parse(storedAdvocates));
     };
 
     handleStorageChange();
@@ -114,7 +117,7 @@ export default function Home() {
   }))
 
   const handleChatClick = (advocate: any) => {
-    router.push(`/messages?advocateId=${advocate.rank}`);
+    router.push(`/client-messages?advocateId=${advocate.rank}`);
   };
 
   return (
@@ -158,7 +161,7 @@ export default function Home() {
             <section>
               <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-2"><UserCheck /> Followed Advocates</h2>
               <div className="space-y-4">
-                {followedAdvocates.map((advocate) => (
+                {followedAdvocates.length > 0 ? followedAdvocates.map((advocate) => (
                   <Link href={`/profile?advocateId=${advocate.name}`} key={advocate.rank} className="group">
                     <Card className="transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
                       <CardHeader className="flex flex-row items-center gap-4 p-4">
@@ -175,13 +178,13 @@ export default function Home() {
                       </CardHeader>
                     </Card>
                   </Link>
-                ))}
+                )) : <p className="text-muted-foreground">You are not following any advocates yet.</p>}
               </div>
             </section>
             <section>
               <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-2"><MessageSquare /> Recent Chats</h2>
                <div className="space-y-4">
-                {recentChats.map((chat) => (
+                {recentChats.length > 0 ? recentChats.map((chat) => (
                    <button onClick={() => handleChatClick(chat.advocate)} key={chat.advocate.rank} className="w-full text-left group">
                     <Card className="transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
                       <CardHeader className="flex flex-row items-center gap-4 p-4">
@@ -198,7 +201,7 @@ export default function Home() {
                       </CardHeader>
                     </Card>
                   </button>
-                ))}
+                )) : <p className="text-muted-foreground">No recent chats.</p>}
               </div>
             </section>
           </div>

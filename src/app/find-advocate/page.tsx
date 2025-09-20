@@ -175,11 +175,11 @@ const AdvocateProfileCard = ({ advocate, isFollowing, onFollowToggle }: { advoca
   const canMessage = !user?.isAdvocate || user.name !== advocate.name;
 
   const handleMessageClick = () => {
-    router.push(`/messages?advocateId=${advocate.rank}`)
+    router.push(`/client-messages?advocateId=${advocate.rank}`)
   }
 
   return (
-    <Card>
+    <Card className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
       <CardHeader className="flex-row items-center gap-4">
         <Avatar className="h-16 w-16">
           <AvatarImage src={advocate.avatarUrl} alt={advocate.name} data-ai-hint="person portrait" />
@@ -261,7 +261,7 @@ export default function FindAdvocatePage() {
   return (
     <>
       <Header title="Find an Advocate" />
-      <main className="p-4 md:p-8">
+      <main className="p-4 md:p-8 fade-in-up">
         <div className="max-w-4xl mx-auto space-y-8">
           <Card>
             <CardHeader>

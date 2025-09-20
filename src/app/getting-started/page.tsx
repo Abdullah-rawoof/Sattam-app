@@ -1,6 +1,6 @@
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Scale, FileText, MessageSquare, Gavel, Trophy, Search, Users, UserPlus, LogIn, UserCircle } from 'lucide-react';
+import { Scale, FileText, MessageSquare, Gavel, Trophy, Search, Users, UserPlus, LogIn, UserCircle, FileScan } from 'lucide-react';
 import Link from 'next/link';
 
 const features = [
@@ -9,6 +9,12 @@ const features = [
     description: 'Get simplified explanations for complex legal topics, request a step-by-step guide for common situations, or ask a specific question about Indian law. You can even upload an image for context.',
     icon: <Scale className="h-8 w-8 text-primary" />,
     href: '/ai-assistant',
+  },
+   {
+    title: 'Demystify Document',
+    description: 'Upload an image of a legal document and ask our AI to explain it in simple terms, helping you understand complex jargon and clauses.',
+    icon: <FileScan className="h-8 w-8 text-primary" />,
+    href: '/demystify-document',
   },
   {
     title: 'Form Assistant',

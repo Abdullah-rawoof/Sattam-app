@@ -55,7 +55,7 @@ export default function LeaderboardPage() {
   return (
     <>
       <Header title="Advocate Leaderboard" />
-      <main className="p-4 md:p-8">
+      <main className="p-4 md:p-8 fade-in-up">
         <Card>
           <CardHeader>
             <CardTitle className="font-headline">Top Advocates</CardTitle>
@@ -76,7 +76,7 @@ export default function LeaderboardPage() {
                 </TableHeader>
                 <TableBody>
                   {advocates.map((advocate) => (
-                    <TableRow key={advocate.rank}>
+                    <TableRow key={advocate.rank} className="transition-colors hover:bg-muted/50">
                       <TableCell className="text-center">
                         <div className="flex justify-center items-center h-full">
                           {getMedal(advocate.rank)}
