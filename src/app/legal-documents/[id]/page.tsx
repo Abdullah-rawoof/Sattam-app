@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { legalDocuments } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { DocumentDetailClient } from './client';
 
 export default function DocumentDetailPage({ params }: { params: { id: string } }) {
   const document = legalDocuments.find((doc) => doc.id === params.id);
@@ -29,16 +30,7 @@ export default function DocumentDetailPage({ params }: { params: { id: string } 
           </div>
           <Card>
             <CardHeader>
-              <div className="flex justify-between items-start">
-                <div>
-                    <CardTitle className="font-headline">{document.title}</CardTitle>
-                    <CardDescription>{document.description}</CardDescription>
-                </div>
-                 <Button variant="ghost" size="icon" onClick={() => typeof window !== 'undefined' && window.print()}>
-                    <Printer />
-                    <span className="sr-only">Print</span>
-                </Button>
-              </div>
+                <DocumentDetailClient document={document} />
             </CardHeader>
             <CardContent>
               <div className="prose prose-sm max-w-none text-foreground border rounded-md p-4 bg-secondary/20">
