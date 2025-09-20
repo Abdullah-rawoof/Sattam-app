@@ -13,24 +13,35 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Bot, HelpCircle, Loader2 } from 'lucide-react';
 import { useState, FormEvent } from 'react';
+import { interactiveQa } from '@/ai/flows/interactive-qa-flow';
+import { useToast } from '@/hooks/use-toast';
 
 export default function InteractiveQAPage() {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!question.trim()) return;
 
     setIsLoading(true);
     setAnswer('');
     
-    setTimeout(() => {
-      const mockAnswer = `This is a simplified answer for your question about "${question.substring(0, 30)}...". For official legal advice, please consult a qualified advocate. The information provided here is for educational purposes only. Key considerations for your query might include ensuring all documentation is up-to-date and understanding the specific clauses relevant to your situation.`;
-      setAnswer(mockAnswer);
+    try {
+      const output = await interactiveQa({ question });
+      setAnswer(output.answer);
+    } catch (error) {
+      console.error('AI QA Error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'An error occurred',
+        description: 'Failed to get an answer from the AI. Please try again later.',
+      });
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   return (
