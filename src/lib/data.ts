@@ -6,6 +6,8 @@ import { BookOpen, Scale, FileText, Gavel, Landmark } from 'lucide-react';
 const ADVOCATES_KEY = 'snk_advocates';
 const QUESTIONS_KEY = 'snk_communityQuestions';
 const USER_FOLLOWS_KEY = 'snk_userFollows';
+const CLIENT_GROUPS_KEY = 'snk_client_groups';
+
 
 const initialAdvocates = [
   {
@@ -90,6 +92,12 @@ const initialCommunityQuestions = [
   },
 ];
 
+const initialClientGroups: Record<string, string[]> = {
+    'High-Profile Cases': ['Ravi Kumar'],
+    'Corporate Retainers': ['Sunita Devi'],
+    'Pro Bono': ['Amit Patel', 'Priya Sharma'],
+};
+
 
 const isServer = typeof window === 'undefined';
 
@@ -118,6 +126,8 @@ const setToStorage = <T>(key: string, value: T) => {
 export let advocates = getFromStorage(ADVOCATES_KEY, initialAdvocates);
 export let communityQuestions = getFromStorage(QUESTIONS_KEY, initialCommunityQuestions);
 export let userFollows = getFromStorage(USER_FOLLOWS_KEY, ['Aarav Sharma', 'Priya Singh']); // Mock initial follows
+export let clientGroups = getFromStorage(CLIENT_GROUPS_KEY, initialClientGroups);
+
 
 if (!isServer) {
     // This makes sure that if the data is not in local storage, we set it.
@@ -129,6 +139,9 @@ if (!isServer) {
     }
     if (!localStorage.getItem(USER_FOLLOWS_KEY)) {
         setToStorage(USER_FOLLOWS_KEY, userFollows);
+    }
+    if (!localStorage.getItem(CLIENT_GROUPS_KEY)) {
+        setToStorage(CLIENT_GROUPS_KEY, initialClientGroups);
     }
 }
 
@@ -175,6 +188,27 @@ export const unfollowAdvocate = (advocateName: string) => {
   const updatedFollows = currentFollows.filter(name => name !== advocateName);
   setToStorage(USER_FOLLOWS_KEY, updatedFollows);
   userFollows = updatedFollows;
+};
+
+// Function to add a user to a client group
+export const addUserToClientGroup = (userName: string, groupName: string) => {
+    let currentGroups = getFromStorage(CLIENT_GROUPS_KEY, initialClientGroups);
+
+    // Remove user from any existing group first
+    Object.keys(currentGroups).forEach(group => {
+        currentGroups[group] = currentGroups[group].filter(user => user !== userName);
+    });
+
+    // Add user to the new group
+    if (!currentGroups[groupName]) {
+        currentGroups[groupName] = [];
+    }
+    if (!currentGroups[groupName].includes(userName)) {
+        currentGroups[groupName].push(userName);
+    }
+    
+    setToStorage(CLIENT_GROUPS_KEY, currentGroups);
+    clientGroups = currentGroups;
 };
 
 

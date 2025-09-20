@@ -20,7 +20,7 @@ import {
   UserX,
   Briefcase,
 } from 'lucide-react';
-import { advocates as initialAdvocates, communityQuestions as initialCommunityQuestions } from '@/lib/data';
+import { advocates as initialAdvocates, communityQuestions as initialCommunityQuestions, clientGroups as initialClientGroups } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -35,6 +35,7 @@ export function AdvocateDashboard() {
   const { toast } = useToast();
   const [advocates, setAdvocates] = useState(initialAdvocates);
   const [communityQuestions, setCommunityQuestions] = useState(initialCommunityQuestions);
+  const [clientGroups, setClientGroups] = useState(initialClientGroups);
 
   useEffect(() => {
     const handleStorageChange = () => {
@@ -45,6 +46,10 @@ export function AdvocateDashboard() {
       const storedQuestions = localStorage.getItem('snk_communityQuestions');
        if (storedQuestions) {
         setCommunityQuestions(JSON.parse(storedQuestions));
+      }
+      const storedClientGroups = localStorage.getItem('snk_client_groups');
+      if (storedClientGroups) {
+        setClientGroups(JSON.parse(storedClientGroups));
       }
     };
 
@@ -69,11 +74,10 @@ export function AdvocateDashboard() {
     { name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/follower4/100/100' },
   ].slice(0, 4);
 
-  const clientGroups = [
-      { name: 'High-Profile Cases', count: 3 },
-      { name: 'Corporate Retainers', count: 5 },
-      { name: 'Pro Bono', count: 8 },
-  ]
+  const clientGroupData = Object.keys(clientGroups).map(name => ({
+    name,
+    count: clientGroups[name]?.length || 0,
+  }));
   
   const handleClientClick = (follower: any) => {
     router.push(`/client-messages`);
@@ -243,7 +247,7 @@ export function AdvocateDashboard() {
                         <CardDescription>Organize your high-priority clients into groups for focused management. This is a mock-up feature.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2">
-                        {clientGroups.map(group => (
+                        {clientGroupData.map(group => (
                             <div key={group.name} className="flex items-center justify-between p-3 rounded-lg border">
                                 <div className="flex items-center gap-3">
                                     <Briefcase className="h-5 w-5 text-primary"/>

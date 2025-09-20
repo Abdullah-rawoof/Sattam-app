@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
-import { advocates } from '@/lib/data';
+import { advocates, addUserToClientGroup } from '@/lib/data';
 import { ImagePlus, Send, Users, X } from 'lucide-react';
 import Image from 'next/image';
 
@@ -109,9 +109,22 @@ export const ChatWindow = ({
   };
 
   const handleConfirmMove = (group: string) => {
+     // The user being chatted with is derived from the advocate prop, but in a real app
+     // this would be a user object. We'll use the advocate's name as a stand-in for the user's name.
+     // This is a simplification for the demo.
+     const chatUser = messages.find(m => m.sender !== advocate.name)?.sender || 'Unknown User';
+     
+     // In a real application, you'd likely get the user's actual name/ID from the chat session.
+     // For this mock, let's assume the chat is with one of the followers. We'll find a follower to move.
+     const followers = ['Ravi Kumar', 'Sunita Devi', 'Amit Patel', 'Priya Sharma'];
+     const userToMove = followers.find(f => messages.some(m => m.sender === f)) || advocate.name;
+
+
+     addUserToClientGroup(userToMove, group);
+
      toast({
       title: 'User Moved',
-      description: `The user has been added to the "${group}" group for easier management.`,
+      description: `The user has been added to the "${group}" group.`,
     });
   }
 
