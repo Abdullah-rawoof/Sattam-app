@@ -30,6 +30,7 @@ import {
   Users,
   Briefcase,
   MessagesSquare,
+  FileScan,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { useAuth, useLogout } from '@/hooks/use-auth';
@@ -38,6 +39,7 @@ const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/ai-assistant', label: 'AI Assistant', icon: Scale },
   { href: '/form-assistant', label: 'Form Assistant', icon: FileText },
+  { href: '/demystify-document', label: 'Demystify Document', icon: FileScan },
   { href: '/community-qa', label: 'Community Q&A', icon: MessageSquare },
   { href: '/legal-documents', label: 'Legal Resources', icon: Gavel },
   { href: '/find-advocate', label: 'Find an Advocate', icon: Search },

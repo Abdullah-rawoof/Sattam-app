@@ -15,7 +15,6 @@ import {
   Trophy,
   Star,
   Users,
-  MessageSquare,
   HelpCircle,
   History,
   UserX,
@@ -102,7 +101,7 @@ export function AdvocateDashboard() {
         </h1>
         
         {/* Stats Section */}
-        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-5 mb-8">
+        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
             <Link href="/leaderboard" className="group">
               <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -136,18 +135,6 @@ export function AdvocateDashboard() {
                 <CardContent>
                   <div className="text-2xl font-bold">+{followers.length}</div>
                   <p className="text-xs text-muted-foreground">People following you</p>
-                </CardContent>
-              </Card>
-            </Link>
-             <Link href="/advocate/common-chats" className="group">
-              <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Common Chats</CardTitle>
-                  <MessagesSquare className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">New</div>
-                  <p className="text-xs text-muted-foreground">Chats from non-clients</p>
                 </CardContent>
               </Card>
             </Link>
@@ -242,14 +229,6 @@ export function AdvocateDashboard() {
                             </div>
                         ))}
                       </CardContent>
-                       <CardContent>
-                        <Button asChild className="w-full">
-                            <Link href="/client-hub">
-                                <MessageSquare className="mr-2 h-4 w-4" />
-                                Open Client Hub
-                            </Link>
-                        </Button>
-                    </CardContent>
                   </Card>
             </section>
 
