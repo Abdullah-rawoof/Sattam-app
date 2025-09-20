@@ -33,6 +33,7 @@ import { Slider } from '@/components/ui/slider';
 
 export default function CommunityQAPage() {
   const [questions, setQuestions] = useState(initialCommunityQuestions);
+  const [isClient, setIsClient] = useState(false);
   const [newQuestion, setNewQuestion] = useState('');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState('');
@@ -46,6 +47,11 @@ export default function CommunityQAPage() {
   const { isLoggedIn, user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   useEffect(() => {
     const handleStorageChange = () => {
@@ -136,6 +142,10 @@ export default function CommunityQAPage() {
       day: 'numeric',
     });
   };
+
+  if (!isClient) {
+    return null; // or a loading spinner
+  }
 
   return (
     <>
