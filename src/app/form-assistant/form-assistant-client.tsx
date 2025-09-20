@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { formFillingAssistant } from '@/ai/flows/form-filling-assistant';
+import {
+  formFillingAssistant,
+  type FormFillingAssistantOutput,
+} from '@/ai/flows/form-filling-assistant';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -25,8 +28,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Wand2, Loader2, Bot } from 'lucide-react';
+import { Wand2, Loader2, Bot, FileUp, Globe } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 
 const formSchema = z.object({
   formName: z
@@ -43,7 +52,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export function FormAssistantClient() {
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<string[] | null>(null);
+  const [result, setResult] = useState<FormFillingAssistantOutput | null>(null);
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
@@ -59,7 +68,7 @@ export function FormAssistantClient() {
     setResult(null);
     try {
       const output = await formFillingAssistant(values);
-      setResult(output.stepByStepGuide);
+      setResult(output);
     } catch (error) {
       console.error('AI Form Assistant Error:', error);
       toast({
@@ -83,7 +92,7 @@ export function FormAssistantClient() {
           </CardTitle>
           <CardDescription>
             Tell us which form you need help with and ask your question. Our AI
-            will provide a step-by-step guide.
+            will provide a detailed, step-by-step guide.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -169,10 +178,61 @@ export function FormAssistantClient() {
             </div>
           )}
           {result && (
-            <div className="prose prose-sm max-w-none text-foreground space-y-4">
-              {result.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+            <div className="space-y-6">
+              <div>
+                <h3 className="font-semibold mb-2">Filling Instructions</h3>
+                <Accordion type="single" collapsible className="w-full">
+                  {result.guide.map((item, index) => (
+                    <AccordionItem value={`item-${index}`} key={index}>
+                      <AccordionTrigger className="font-medium">
+                        {item.step}
+                      </AccordionTrigger>
+                      <AccordionContent className="space-y-4">
+                        <div>
+                          <h4 className="font-semibold text-sm mb-1">
+                            Why is this asked?
+                          </h4>
+                          <p className="text-sm text-muted-foreground">
+                            {item.why}
+                          </p>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-sm mb-1">
+                            What should you fill?
+                          </h4>
+                          <p className="text-sm text-muted-foreground">
+                            {item.what}
+                          </p>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </div>
+
+              <div>
+                <h3 className="font-semibold mb-4">Submission Process</h3>
+                <div className="space-y-4">
+                  <div className="flex items-start gap-4">
+                    <Globe className="h-5 w-5 text-accent mt-1" />
+                    <div>
+                      <h4 className="font-medium">Online Submission</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {result.submission.online}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <FileUp className="h-5 w-5 text-accent mt-1" />
+                    <div>
+                      <h4 className="font-medium">Offline Submission</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {result.submission.offline}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
           {!isLoading && !result && (

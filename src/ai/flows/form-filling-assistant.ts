@@ -18,7 +18,15 @@ const FormFillingAssistantInputSchema = z.object({
 export type FormFillingAssistantInput = z.infer<typeof FormFillingAssistantInputSchema>;
 
 const FormFillingAssistantOutputSchema = z.object({
-  stepByStepGuide: z.array(z.string()).describe('A step-by-step guide for filling out the form, incorporating official advice. Each string is a paragraph.'),
+  guide: z.array(z.object({
+    step: z.string().describe('The name of the section or field.'),
+    why: z.string().describe('Explanation of why this information is required.'),
+    what: z.string().describe('Instructions on what to fill in.'),
+  })).describe('A step-by-step guide for filling out the form.'),
+  submission: z.object({
+    online: z.string().describe('Instructions on how to submit the form online.'),
+    offline: z.string().describe('Instructions on how to submit the form offline.'),
+  }).describe('Form submission instructions.'),
 });
 export type FormFillingAssistantOutput = z.infer<typeof FormFillingAssistantOutputSchema>;
 
@@ -26,33 +34,25 @@ export async function formFillingAssistant(input: FormFillingAssistantInput): Pr
   return formFillingAssistantFlow(input);
 }
 
-const getOfficialAdvice = ai.defineTool({
-  name: 'getOfficialAdvice',
-  description: 'Retrieves official advice for filling out a specific legal form.',
-  inputSchema: z.object({
-    formName: z.string().describe('The name of the legal form.'),
-  }),
-  outputSchema: z.string().describe('The official advice for filling out the form.'),
-},
-async (input) => {
-  // Placeholder implementation:  Return some canned advice, or integrate with an external API here.
-  // This is where you would fetch the official advice for the given form name.
-  return `Official advice for ${input.formName}: Please fill out all fields accurately and completely.  Consult the instructions on the official government website.`
-});
-
 const formFillingAssistantPrompt = ai.definePrompt({
   name: 'formFillingAssistantPrompt',
   input: {schema: FormFillingAssistantInputSchema},
   output: {schema: FormFillingAssistantOutputSchema},
-  tools: [getOfficialAdvice],
-  prompt: `You are a helpful AI assistant that guides users through filling out legal forms.
+  prompt: `You are a helpful AI assistant that provides detailed, step-by-step guidance for filling out Indian legal forms.
 
-  The user is asking for help with the following form: {{{formName}}}.
-  The user's specific question/input is: {{{userInput}}}
+  The user is asking for help with the form: {{{formName}}}.
+  The user's specific question is: {{{userInput}}}
 
-  Use the getOfficialAdvice tool to get official advice for filling out the form.
+  Generate a comprehensive guide with the following structure:
+  1. A 'guide' array with step-by-step instructions for each part of the form. Each step should include:
+     - 'step': The name of the form section or field (e.g., "Personal Details", "PAN Number").
+     - 'why': An explanation of why this information is needed.
+     - 'what': Clear instructions on what data to enter.
+  2. A 'submission' object containing:
+     - 'online': Instructions for submitting the form electronically, if applicable.
+     - 'offline': Instructions for physical submission, including where to go and what documents to carry.
 
-  Based on the user's input and the official advice, provide a clear, step-by-step guide to help the user fill out the form accurately.  Incorporate the official advice directly into the guide. Break down the response into paragraphs.
+  Address the user's specific question ("{{{userInput}}}") within the relevant steps.
   `,
 });
 

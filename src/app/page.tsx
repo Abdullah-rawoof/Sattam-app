@@ -12,6 +12,7 @@ import {
   HelpCircle,
   Scale,
   Trophy,
+  Gavel,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -42,6 +43,12 @@ export default function Home() {
       icon: <BookOpen className="h-8 w-8 text-primary" />,
       href: '/legal-guides',
     },
+     {
+      title: 'Legal Documents',
+      description: 'View and download common legal documents.',
+      icon: <Gavel className="h-8 w-8 text-primary" />,
+      href: '/legal-documents',
+    },
     {
       title: 'Advocate Leaderboard',
       description: 'See our top contributing advocate volunteers.',
@@ -63,9 +70,14 @@ export default function Home() {
               Your friendly guide to understanding Indian law. We simplify
               complex legal information to make it accessible for everyone.
             </p>
-            <Button asChild size="lg">
-              <Link href="/form-assistant">Get Started with Form Assistant</Link>
-            </Button>
+            <div className="flex gap-4">
+              <Button asChild size="lg">
+                <Link href="/form-assistant">Get Started</Link>
+              </Button>
+               <Button asChild size="lg" variant="outline">
+                <Link href="/advocate/login">Advocate Login</Link>
+              </Button>
+            </div>
           </div>
           <div className="flex-shrink-0">
             <Image
