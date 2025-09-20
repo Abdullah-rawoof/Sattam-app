@@ -21,16 +21,17 @@ import {
   Trophy,
   LogIn,
   Gavel,
+  MessageSquare,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/law-explainer', label: 'Law Explainer', icon: Scale },
+  { href: '/legal-ai-assistant', label: 'Legal AI Assistant', icon: Scale },
   { href: '/interactive-qa', label: 'Interactive Q&A', icon: HelpCircle },
   { href: '/form-assistant', label: 'Form Assistant', icon: FileText },
-  { href: '/legal-guides', label: 'Legal Guides', icon: BookOpen },
-  { href: '/legal-documents', label: 'Legal Documents', icon: Gavel },
+  { href: '/community-qa', label: 'Community Q&A', icon: MessageSquare },
+  { href: '/legal-documents', label: 'Legal Resources', icon: Gavel },
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
 ];
 

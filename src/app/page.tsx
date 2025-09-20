@@ -13,6 +13,7 @@ import {
   Scale,
   Trophy,
   Gavel,
+  MessageSquare,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -20,10 +21,10 @@ import Link from 'next/link';
 export default function Home() {
   const features = [
     {
-      title: 'Law Explainer',
-      description: 'Simplified explanations of tax and rent laws.',
+      title: 'Legal AI Assistant',
+      description: 'Explain topics, get step-by-step guides.',
       icon: <Scale className="h-8 w-8 text-primary" />,
-      href: '/law-explainer',
+      href: '/legal-ai-assistant',
     },
     {
       title: 'Interactive Q&A',
@@ -38,12 +39,12 @@ export default function Home() {
       href: '/form-assistant',
     },
     {
-      title: 'Legal Guides',
-      description: 'Practical guides for common legal issues.',
-      icon: <BookOpen className="h-8 w-8 text-primary" />,
-      href: '/legal-guides',
+      title: 'Community Q&A',
+      description: 'Ask questions and get answers from advocates.',
+      icon: <MessageSquare className="h-8 w-8 text-primary" />,
+      href: '/community-qa',
     },
-     {
+    {
       title: 'Legal Documents',
       description: 'View and download common legal documents.',
       icon: <Gavel className="h-8 w-8 text-primary" />,
@@ -74,7 +75,7 @@ export default function Home() {
               <Button asChild size="lg">
                 <Link href="/form-assistant">Get Started</Link>
               </Button>
-               <Button asChild size="lg" variant="outline">
+              <Button asChild size="lg" variant="outline">
                 <Link href="/advocate/login">Advocate Login</Link>
               </Button>
             </div>

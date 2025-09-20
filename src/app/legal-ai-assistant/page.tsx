@@ -11,91 +11,91 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Bot, Loader2, Scale } from 'lucide-react';
+import { Bot, Loader2, Scale, BookOpen } from 'lucide-react';
 import { useState, FormEvent } from 'react';
-import { lawExplainer } from '@/ai/flows/law-explainer-flow';
+import { legalAiAssistant } from '@/ai/flows/legal-ai-assistant-flow';
 import { useToast } from '@/hooks/use-toast';
 
-export default function LawExplainerPage() {
-  const [topic, setTopic] = useState('');
-  const [explanation, setExplanation] = useState('');
+export default function LegalAIAssistantPage() {
+  const [request, setRequest] = useState('');
+  const [response, setResponse] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!topic.trim()) return;
+    if (!request.trim()) return;
 
     setIsLoading(true);
-    setExplanation('');
+    setResponse('');
 
     try {
-      const output = await lawExplainer({ topic });
-      setExplanation(output.explanation);
+      const output = await legalAiAssistant({ request });
+      setResponse(output.response);
     } catch (error) {
-      console.error('AI Law Explainer Error:', error);
+      console.error('AI Legal Assistant Error:', error);
       toast({
         variant: 'destructive',
         title: 'An error occurred',
-        description:
-          'Failed to get an explanation from the AI. Please try again later.',
+        description: 'Failed to get a response from the AI. Please try again.',
       });
     } finally {
       setIsLoading(false);
     }
   };
+
   return (
     <>
-      <Header title="Law Explainer" />
+      <Header title="Legal AI Assistant" />
       <main className="p-4 md:p-8 flex-1">
         <div className="max-w-4xl mx-auto grid gap-8">
           <Card>
             <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2">
                 <Scale className="text-primary" />
-                Explain a Legal Topic
+                Ask the AI Assistant
               </CardTitle>
               <CardDescription>
-                Get simplified explanations for complex legal topics in India.
+                Get simplified explanations for complex legal topics or request a step-by-step guide for common situations.
               </CardDescription>
             </CardHeader>
             <form onSubmit={handleSubmit}>
               <CardContent>
                 <div className="grid w-full gap-1.5">
-                  <Label htmlFor="topic">Legal Topic</Label>
+                  <Label htmlFor="request">Your Request</Label>
                   <Textarea
-                    placeholder="e.g., 'Income Tax Slabs', 'GST', 'Eviction Laws'"
-                    id="topic"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    rows={3}
+                    placeholder="e.g., 'Explain GST' or 'Guide me on renting a property'"
+                    id="request"
+                    value={request}
+                    onChange={(e) => setRequest(e.target.value)}
+                    rows={4}
                   />
                   <p className="text-sm text-muted-foreground">
-                    Enter a legal topic you want to understand.
+                    Enter a legal topic to explain or a situation for a guide.
                   </p>
                 </div>
               </CardContent>
               <CardContent>
-                <Button type="submit" disabled={isLoading || !topic.trim()}>
+                <Button type="submit" disabled={isLoading || !request.trim()}>
                   {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Explaining...
+                      Generating...
                     </>
                   ) : (
-                    'Explain Topic'
+                    'Get AI Response'
                   )}
                 </Button>
               </CardContent>
             </form>
           </Card>
 
-          {(isLoading || explanation) && (
+          {(isLoading || response) && (
             <Card>
               <CardHeader>
                 <CardTitle className="font-headline flex items-center gap-2">
                   <Bot />
-                  Simplified Explanation
+                  AI Generated Response
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -103,13 +103,13 @@ export default function LawExplainerPage() {
                   <div className="flex flex-col items-center justify-center text-center space-y-4 p-8">
                     <Loader2 className="w-12 h-12 animate-spin text-primary" />
                     <p className="text-muted-foreground">
-                      Our AI is preparing your explanation...
+                      Our AI is preparing your response...
                     </p>
                   </div>
                 )}
-                {explanation && (
-                  <div className="prose prose-sm max-w-none text-foreground">
-                    <p>{explanation}</p>
+                {response && (
+                  <div className="prose prose-sm max-w-none text-foreground whitespace-pre-wrap">
+                    {response}
                   </div>
                 )}
               </CardContent>

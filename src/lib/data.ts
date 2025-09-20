@@ -107,3 +107,95 @@ WITNESSES:
 `
   }
 ];
+
+export const officialLawLinks = [
+  {
+    title: 'Constitution of India',
+    description: 'The supreme law of India.',
+    href: 'https://legislative.gov.in/constitution-of-india',
+  },
+  {
+    title: 'Bharatiya Nyaya Sanhita (BNS)',
+    description: 'The new principal law on criminal procedure in India.',
+    href: 'https://www.indiacode.nic.in/handle/123456789/19904?sam_handle=123456789/1362',
+  },
+   {
+    title: 'Indian Penal Code (IPC)',
+    description: 'The official criminal code of India (being replaced by BNS).',
+    href: 'https://legislative.gov.in/sites/default/files/A1860-45.pdf',
+  },
+  {
+    title: 'Income Tax Act, 1961',
+    description: 'The statute that governs income tax in India.',
+    href: 'https://incometaxindia.gov.in/pages/acts/income-tax-act.aspx',
+  },
+];
+
+
+export let communityQuestions = [
+  {
+    id: 'q1',
+    author: 'Concerned Citizen',
+    question: 'My landlord is refusing to return my security deposit after I moved out, even though there are no damages. What can I do?',
+    timestamp: '2024-05-20T10:30:00Z',
+    answers: [
+      {
+        id: 'a1',
+        author: 'Priya Singh',
+        isAdvocate: true,
+        answer: 'You should first send a formal written demand letter to your landlord for the return of the security deposit. If they still refuse, you can file a complaint with the Rent Control Court in your city. Make sure you have copies of your rent agreement and proof of rent payments.',
+        timestamp: '2024-05-20T12:45:00Z',
+      },
+    ],
+  },
+  {
+    id: 'q2',
+    author: 'Small Business Owner',
+    question: 'I am starting a small online business. Do I need to register for GST right away?',
+    timestamp: '2024-05-19T15:00:00Z',
+    answers: [
+       {
+        id: 'a2',
+        author: 'Aarav Sharma',
+        isAdvocate: true,
+        answer: 'GST registration is mandatory if your aggregate turnover exceeds ₹20 lakh (or ₹10 lakh for certain states) in a financial year. However, if you are making inter-state sales, you need to register for GST regardless of your turnover. It\'s advisable to consult with a tax professional to understand your specific obligations.',
+        timestamp: '2024-05-19T18:00:00Z',
+      },
+       {
+        id: 'a3',
+        author: 'Rohan Mehta',
+        isAdvocate: true,
+        answer: 'Adding to what Aarav said, also consider if you are selling on an e-commerce platform. The platform might require you to have a GST number even if your turnover is below the threshold. Check their seller policies.',
+        timestamp: '2024-05-20T09:00:00Z',
+      }
+    ],
+  },
+];
+
+// This function is to simulate adding a new question. In a real app, this would be an API call.
+export const addCommunityQuestion = (question: any) => {
+  const newQuestion = {
+    id: `q${communityQuestions.length + 1}`,
+    author: 'Anonymous User',
+    ...question,
+    timestamp: new Date().toISOString(),
+    answers: [],
+  };
+  communityQuestions = [newQuestion, ...communityQuestions];
+  return newQuestion;
+}
+
+// This function is to simulate adding an answer. In a real app, this would be an API call.
+export const addCommunityAnswer = (questionId: string, answer: any) => {
+  const question = communityQuestions.find(q => q.id === questionId);
+  if (question) {
+    const newAnswer = {
+      id: `a${question.answers.length + 1 + 100}`, // semi-random id
+      ...answer,
+      timestamp: new Date().toISOString(),
+    };
+    question.answers.push(newAnswer);
+    return newAnswer;
+  }
+  return null;
+}
