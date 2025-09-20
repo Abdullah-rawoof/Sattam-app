@@ -299,7 +299,7 @@ export default function ClientMessagesPage() {
                 },
             ];
         }
-        return chatHistory;
+        return currentMessages;
     });
   }, []);
 
@@ -417,3 +417,5 @@ export default function ClientMessagesPage() {
     </>
   );
 }
+
+    
