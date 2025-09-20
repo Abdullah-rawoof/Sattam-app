@@ -39,7 +39,7 @@ export let advocates = [
 ];
 
 // Function to give points to an advocate
-export const givePointToAdvocate = (advocateName: string, points: number) => {
+export const givePointToAdvocate = (advocateName: string, points: number, questionId: string, answerId: string) => {
     const advocate = advocates.find(a => a.name === advocateName);
     if(advocate) {
         advocate.points += points;
@@ -48,6 +48,14 @@ export const givePointToAdvocate = (advocateName: string, points: number) => {
         advocates.forEach((adv, index) => {
             adv.rank = index + 1;
         });
+    }
+
+    const question = communityQuestions.find(q => q.id === questionId);
+    if (question) {
+        const answer = question.answers.find(a => a.id === answerId);
+        if (answer) {
+            answer.pointsAwarded = points;
+        }
     }
 }
 
@@ -159,6 +167,7 @@ export let communityQuestions = [
         isAdvocate: true,
         answer: 'You should first send a formal written demand letter to your landlord for the return of the security deposit. If they still refuse, you can file a complaint with the Rent Control Court in your city. Make sure you have copies of your rent agreement and proof of rent payments.',
         timestamp: '2024-05-20T12:45:00Z',
+        pointsAwarded: 95,
       },
     ],
   },
@@ -175,6 +184,7 @@ export let communityQuestions = [
         isAdvocate: true,
         answer: 'GST registration is mandatory if your aggregate turnover exceeds ₹20 lakh (or ₹10 lakh for certain states) in a financial year. However, if you are making inter-state sales, you need to register for GST regardless of your turnover. It\'s advisable to consult with a tax professional to understand your specific obligations.',
         timestamp: '2024-05-19T18:00:00Z',
+        pointsAwarded: null,
       },
        {
         id: 'a3',
@@ -182,6 +192,7 @@ export let communityQuestions = [
         isAdvocate: true,
         answer: 'Adding to what Aarav said, also consider if you are selling on an e-commerce platform. The platform might require you to have a GST number even if your turnover is below the threshold. Check their seller policies.',
         timestamp: '2024-05-20T09:00:00Z',
+        pointsAwarded: 80,
       }
     ],
   },
@@ -208,6 +219,7 @@ export const addCommunityAnswer = (questionId: string, answer: any) => {
       id: `a${question.answers.length + 1 + 100}`, // semi-random id
       ...answer,
       timestamp: new Date().toISOString(),
+      pointsAwarded: null,
     };
     question.answers.push(newAnswer);
     return newAnswer;

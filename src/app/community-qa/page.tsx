@@ -23,6 +23,7 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { Slider } from '@/components/ui/slider';
 
 
 export default function CommunityQAPage() {
@@ -33,6 +34,8 @@ export default function CommunityQAPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageDataUri, setImageDataUri] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [rating, setRating] = useState(50);
+  const [awardingTo, setAwardingTo] = useState<string | null>(null);
 
 
   const { isLoggedIn, user } = useAuth();
@@ -46,9 +49,6 @@ export default function CommunityQAPage() {
       const reader = new FileReader();
       reader.onload = (loadEvent) => {
         const dataUri = loadEvent.target?.result as string;
-        // For demonstration, we'll store the object URL for preview.
-        // In a real app, you would upload this `dataUri` or the file to a server
-        // and store the returned URL.
         setImageDataUri(dataUri);
         setImagePreview(URL.createObjectURL(file));
       };
@@ -74,8 +74,6 @@ export default function CommunityQAPage() {
     addCommunityQuestion({ 
         question: newQuestion, 
         author: user.name, 
-        // In a real app, `imageDataUri` would be uploaded and the resulting URL stored.
-        // For this mock, we'll use the client-side preview URL.
         imageUrl: imagePreview 
     });
     setQuestions([...communityQuestions]);
@@ -95,14 +93,14 @@ export default function CommunityQAPage() {
     setReplyContent('');
   };
 
-  const handleAwardPoint = (advocateName: string) => {
-    givePointToAdvocate(advocateName, 10); // Award 10 points
+  const handleAwardPoint = (questionId: string, answerId: string, advocateName: string) => {
+    givePointToAdvocate(advocateName, rating, questionId, answerId);
     toast({
-      title: 'Point Awarded!',
-      description: `You awarded 10 points to ${advocateName}.`,
+      title: 'Points Awarded!',
+      description: `You awarded ${rating} points to ${advocateName}.`,
     });
-    // Here you might want to disable the button or visually indicate the point has been awarded.
-    // For this mock, we'll just show a toast.
+    setQuestions([...communityQuestions]);
+    setAwardingTo(null);
   };
 
 
@@ -227,13 +225,39 @@ export default function CommunityQAPage() {
                              <p className="font-semibold">{ans.author}</p>
                              {ans.isAdvocate && <Badge variant="secondary" className="gap-1"><CheckCircle className="h-3 w-3 text-green-600" /> Advocate</Badge>}
                            </div>
-                           {isLoggedIn && user?.name === q.author && ans.isAdvocate && (
-                            <Button size="sm" variant="outline" onClick={() => handleAwardPoint(ans.author)}>
-                              <Star className="mr-2 h-4 w-4 text-accent" /> Award Point
+                           {isLoggedIn && user?.name === q.author && ans.isAdvocate && !ans.pointsAwarded && (
+                            <Button size="sm" variant="outline" onClick={() => setAwardingTo(ans.id)}>
+                              <Star className="mr-2 h-4 w-4 text-accent" /> Rate Answer
                             </Button>
+                           )}
+                           {ans.pointsAwarded && (
+                              <div className="text-sm text-muted-foreground flex items-center gap-1">
+                                <Star className="h-4 w-4 text-accent" />
+                                <span>{ans.pointsAwarded} points awarded</span>
+                              </div>
                            )}
                         </div>
                         <p className="text-sm">{ans.answer}</p>
+                        {awardingTo === ans.id && (
+                          <div className="mt-4 p-4 bg-background rounded-md border space-y-3">
+                            <Label>Rate this answer (1-100)</Label>
+                             <div className="flex items-center gap-4">
+                              <Slider
+                                defaultValue={[50]}
+                                max={100}
+                                min={1}
+                                step={1}
+                                onValueChange={(value) => setRating(value[0])}
+                                className="w-full"
+                              />
+                              <span className="font-bold text-lg w-12 text-center">{rating}</span>
+                             </div>
+                            <div className="flex gap-2">
+                              <Button size="sm" onClick={() => handleAwardPoint(q.id, ans.id, ans.author)}>Confirm</Button>
+                              <Button size="sm" variant="ghost" onClick={() => setAwardingTo(null)}>Cancel</Button>
+                            </div>
+                          </div>
+                        )}
                         <p className="text-xs text-muted-foreground mt-2">{formatTimestamp(ans.timestamp)}</p>
                       </div>
                     </div>

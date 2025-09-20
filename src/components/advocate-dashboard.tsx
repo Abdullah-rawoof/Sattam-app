@@ -105,43 +105,30 @@ export function AdvocateDashboard() {
           {/* Community Engagement Section */}
           <section>
             <h2 className="text-2xl font-bold font-headline mb-4">Community Engagement</h2>
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card>
-                <CardHeader>
-                    <CardTitle className="text-lg">Unanswered Questions</CardTitle>
-                    <CardDescription>Respond to earn points.</CardDescription>
-                </CardHeader>
-                <CardContent className="p-4 space-y-4 max-h-96 overflow-y-auto">
-                    {communityQuestions.filter(q => !q.answers.some(a => a.isAdvocate)).slice(0, 5).map(q => (
-                        <div key={q.id} className="p-3 border rounded-lg">
-                          <p className="font-semibold text-sm text-muted-foreground">Asked by {q.author}</p>
-                            <p className="my-1 text-sm">{q.question}</p>
-                            <Button asChild size="sm" variant="secondary">
-                                <Link href="/community-qa">View and Answer</Link>
-                            </Button>
-                        </div>
-                    ))}
-                    {communityQuestions.filter(q => !q.answers.some(a => a.isAdvocate)).length === 0 && (
-                        <div className="text-center text-muted-foreground p-8">
-                            <p>No unanswered questions right now. Great job!</p>
-                        </div>
-                    )}
-                </CardContent>
-              </Card>
+            <div className="grid gap-6 md:grid-cols-1">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2"><History /> Your Answer History</CardTitle>
-                  <CardDescription>Review your recent contributions.</CardDescription>
+                  <CardDescription>Review your recent contributions and points awarded by users.</CardDescription>
                 </CardHeader>
                   <CardContent className="p-4 space-y-4 max-h-96 overflow-y-auto">
-                    {answeredQuestions.slice(0, 5).map(q => (
+                    {answeredQuestions.map(q => {
+                      const yourAnswer = q.answers.find(a => a.author === advocateDetails.name);
+                      return (
                         <div key={q.id} className="p-3 border rounded-lg">
                             <p className="font-semibold text-sm">{q.question}</p>
                             <p className="my-2 text-sm text-muted-foreground border-l-2 pl-2">
-                              Your answer: {q.answers.find(a => a.author === advocateDetails.name)?.answer}
+                              Your answer: {yourAnswer?.answer}
                             </p>
+                             <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+                              <Star className="h-3 w-3 text-accent" />
+                              <span>
+                                {yourAnswer?.pointsAwarded ? `Points Awarded: ${yourAnswer.pointsAwarded}` : 'No rating provided'}
+                              </span>
+                            </div>
                         </div>
-                    ))}
+                      );
+                    })}
                       {answeredQuestions.length === 0 && (
                         <div className="text-center text-muted-foreground p-8">
                             <p>You haven't answered any questions yet.</p>
