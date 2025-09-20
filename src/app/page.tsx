@@ -158,7 +158,7 @@ export default function Home() {
               <h2 className="text-3xl font-bold font-headline mb-6 flex items-center gap-2"><UserCheck /> Followed Advocates</h2>
               <div className="space-y-4">
                 {followedAdvocates.map((advocate) => (
-                  <Link href={'/find-advocate'} key={advocate.rank} className="group">
+                  <Link href={`/profile?advocateId=${advocate.name}`} key={advocate.rank} className="group">
                     <Card className="transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
                       <CardHeader className="flex flex-row items-center gap-4 p-4">
                         <Avatar className="h-12 w-12">

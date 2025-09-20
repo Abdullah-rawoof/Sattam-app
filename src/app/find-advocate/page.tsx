@@ -30,6 +30,7 @@ import { useAuth } from '@/hooks/use-auth';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 type Advocate = (typeof initialAdvocates)[0];
 
@@ -189,7 +190,7 @@ const AdvocateProfileCard = ({ advocate, isFollowing, onFollowToggle }: { advoca
           </AvatarFallback>
         </Avatar>
         <div>
-          <CardTitle className="font-headline text-xl">{advocate.name}</CardTitle>
+          <Link href={`/profile?advocateId=${advocate.name}`} className="font-headline text-xl hover:underline">{advocate.name}</Link>
           <CardDescription>
             <div className="flex flex-wrap gap-1 mt-2">
               {advocate.expertise.split(', ').map((tag) => (

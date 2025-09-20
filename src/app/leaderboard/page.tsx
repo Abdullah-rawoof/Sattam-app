@@ -15,6 +15,7 @@ import { advocates as initialAdvocates } from '@/lib/data';
 import { Crown, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 export default function LeaderboardPage() {
   const [advocates, setAdvocates] = useState(initialAdvocates);
@@ -91,7 +92,7 @@ export default function LeaderboardPage() {
                                 .join('')}
                             </AvatarFallback>
                           </Avatar>
-                          <span className="font-medium">{advocate.name}</span>
+                          <Link href={`/profile?advocateId=${advocate.name}`} className="font-medium hover:underline">{advocate.name}</Link>
                         </div>
                       </TableCell>
                       <TableCell>

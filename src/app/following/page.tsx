@@ -101,7 +101,7 @@ const FollowingPage = () => {
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <CardTitle className="font-headline text-xl">{advocate.name}</CardTitle>
+                      <Link href={`/profile?advocateId=${advocate.name}`} className="font-headline text-xl hover:underline">{advocate.name}</Link>
                       <CardDescription>
                         <div className="flex flex-wrap gap-1 mt-2">
                           {advocate.expertise.split(', ').map((tag) => (

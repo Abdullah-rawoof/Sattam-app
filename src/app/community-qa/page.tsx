@@ -257,7 +257,7 @@ export default function CommunityQAPage() {
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1 justify-between">
                            <div className="flex items-center gap-2">
-                             <p className="font-semibold">{ans.author}</p>
+                             <Link href={`/profile?advocateId=${ans.author}`} className="font-semibold hover:underline">{ans.author}</Link>
                              {ans.isAdvocate && <Badge variant="secondary" className="gap-1"><CheckCircle className="h-3 w-3 text-green-600" /> Advocate</Badge>}
                            </div>
                            {isLoggedIn && user?.name === q.author && ans.isAdvocate && !ans.pointsAwarded && (
