@@ -24,6 +24,7 @@ import {
   UserPlus,
   LogOut,
   Search,
+  UserCircle,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { useAuth, useLogout } from '@/hooks/use-auth';
@@ -38,7 +39,9 @@ const navItems = [
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
 ];
 
-const secondaryNavItemsLoggedIn = [
+const secondaryNavItemsLoggedIn = (isAdvocate: boolean) => [
+    ...(isAdvocate ? [{ href: '/client-messages', label: 'Client Messages', icon: MessageSquare }] : []),
+    { href: '/profile', label: 'Profile', icon: UserCircle },
     { href: '#', label: 'Logout', icon: LogOut, action: 'logout' }
 ];
 
@@ -52,10 +55,10 @@ const secondaryNavItemsLoggedOut = [
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user } = useAuth();
   const logout = useLogout();
   
-  const secondaryNavItems = isLoggedIn ? secondaryNavItemsLoggedIn : secondaryNavItemsLoggedOut;
+  const secondaryNavItems = isLoggedIn ? secondaryNavItemsLoggedIn(!!user?.isAdvocate) : secondaryNavItemsLoggedOut;
 
   return (
     <SidebarProvider>

@@ -127,23 +127,17 @@ export function AdvocateDashboard() {
              <Card>
                 <CardHeader>
                     <CardTitle className="text-lg">Recent Messages</CardTitle>
+                    <CardDescription>
+                        Click below to manage and respond to your messages.
+                    </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    {recentMessages.map((msg, index) => (
-                        <Dialog key={index}>
-                          <div className="flex items-start gap-3 p-4 border rounded-lg">
-                              <HelpCircle className="h-5 w-5 text-primary mt-1"/>
-                              <div className="flex-1">
-                                  <p className="font-semibold">{msg.name}</p>
-                                  <p className="text-sm text-muted-foreground truncate">&quot;{msg.message}&quot;</p>
-                                  <DialogTrigger asChild>
-                                      <Button variant="secondary" size="sm" className="mt-2">View Chat</Button>
-                                  </DialogTrigger>
-                              </div>
-                          </div>
-                          <MockChatClient advocate={msg.advocate} />
-                        </Dialog>
-                    ))}
+                <CardContent>
+                    <Button asChild className="w-full">
+                        <Link href="/client-messages">
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Open Messages
+                        </Link>
+                    </Button>
                 </CardContent>
              </Card>
           </section>
