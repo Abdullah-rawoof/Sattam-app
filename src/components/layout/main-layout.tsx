@@ -15,9 +15,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Scale,
-  HelpCircle,
   FileText,
-  BookOpen,
   Trophy,
   LogIn,
   Gavel,
@@ -25,6 +23,7 @@ import {
   User,
   UserPlus,
   LogOut,
+  Search,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { useAuth, useLogout } from '@/hooks/use-auth';
@@ -35,6 +34,7 @@ const navItems = [
   { href: '/form-assistant', label: 'Form Assistant', icon: FileText },
   { href: '/community-qa', label: 'Community Q&A', icon: MessageSquare },
   { href: '/legal-documents', label: 'Legal Resources', icon: Gavel },
+  { href: '/find-advocate', label: 'Find an Advocate', icon: Search },
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
 ];
 
