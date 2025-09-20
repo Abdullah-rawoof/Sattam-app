@@ -1,6 +1,7 @@
 import { Header } from '@/components/layout/header';
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
