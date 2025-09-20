@@ -13,15 +13,16 @@ import {
   MessageSquare,
   Search,
 } from 'lucide-react';
-import { advocates as initialAdvocates } from '@/lib/data';
+import { advocates as initialAdvocates, clientGroups as initialClientGroups } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChatWindow } from '@/components/chat-window';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 type Advocate = (typeof initialAdvocates)[0];
@@ -32,15 +33,20 @@ export default function ClientMessagesPage() {
   const [messages, setMessages] = useState<any[]>([]);
   const { user } = useAuth();
   const searchParams = useSearchParams();
-  const [advocates, setAdvocates] = useState(initialAdvocates);
   const router = useRouter();
-
+  
+  const [advocates, setAdvocates] = useState(initialAdvocates);
+  const [clientGroups, setClientGroups] = useState(initialClientGroups);
 
   useEffect(() => {
     const handleStorageChange = () => {
       const storedAdvocates = localStorage.getItem('snk_advocates');
       if (storedAdvocates) {
         setAdvocates(JSON.parse(storedAdvocates));
+      }
+      const storedGroups = localStorage.getItem('snk_client_groups');
+      if (storedGroups) {
+        setClientGroups(JSON.parse(storedGroups));
       }
     };
 
@@ -89,7 +95,7 @@ export default function ClientMessagesPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Access Denied</CardTitle>
-                        <CardDescription>You must be logged in to view messages.</CardDescription>
+                        <CardDescription>You need to be logged in to view messages.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Button asChild>
@@ -102,25 +108,51 @@ export default function ClientMessagesPage() {
     )
   }
 
-  const recentMessages = [
-    {
-      name: 'Ravi Kumar',
-      message: 'Can we discuss my property case?',
-      advocate: advocates[1],
-    },
-    {
-      name: 'Sunita Devi',
-      message: 'Thank you for the advice on GST!',
-      advocate: advocates[3],
-    },
-    {
-      name: 'Amit Patel',
-      message: 'Need help with a rent agreement.',
-      advocate: advocates[0],
-    },
-  ];
+    const getAdvocatesInGroup = (groupName: string) => {
+        const userNames = clientGroups[groupName] || [];
+        // In our mock app, advocate names are used as user names.
+        return advocates.filter(adv => userNames.includes(adv.name));
+    };
 
-  const chatList = user.isAdvocate ? recentMessages : advocates.map(adv => ({name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv}));
+    const chatLists = useMemo(() => ({
+        all: advocates.map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
+        highProfile: getAdvocatesInGroup('High-Profile Cases').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
+        corporate: getAdvocatesInGroup('Corporate Retainers').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
+        proBono: getAdvocatesInGroup('Pro Bono').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
+    }), [advocates, clientGroups]);
+
+
+  const ChatList = ({ list }: { list: any[] }) => (
+    <div className="flex-grow overflow-y-auto">
+        {list.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">No users in this group.</p>}
+        {list.map((msg, index) => (
+            <button
+                key={index}
+                className={`w-full text-left p-4 border-b hover:bg-secondary/50 ${activeChat?.name === msg.advocate.name ? 'bg-secondary' : ''}`}
+                onClick={() => handleSelectChat(msg.advocate)}
+            >
+                <div className="flex items-center gap-3">
+                <Avatar>
+                    <AvatarImage
+                    src={msg.advocate.avatarUrl}
+                    alt={msg.advocate.name}
+                    />
+                    <AvatarFallback>
+                    {msg.name.charAt(0)}
+                    </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 overflow-hidden">
+                    <p className="font-semibold truncate">{msg.name}</p>
+                    <p className="text-sm text-muted-foreground truncate">
+                    {msg.message}
+                    </p>
+                </div>
+                </div>
+            </button>
+        ))}
+    </div>
+  )
+
 
   return (
     <>
@@ -129,39 +161,29 @@ export default function ClientMessagesPage() {
         <div className="grid grid-cols-1 md:grid-cols-[350px_1fr] h-[calc(100vh-12rem)] border rounded-lg overflow-hidden">
           {/* Chat List */}
           <div className="flex flex-col border-r bg-background">
-            <div className="p-4 border-b">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input placeholder="Search chats..." className="pl-10" />
-              </div>
-            </div>
-            <div className="flex-grow overflow-y-auto">
-              {chatList.map((msg, index) => (
-                <button
-                  key={index}
-                  className={`w-full text-left p-4 border-b hover:bg-secondary/50 ${activeChat?.name === msg.advocate.name ? 'bg-secondary' : ''}`}
-                  onClick={() => handleSelectChat(msg.advocate)}
-                >
-                  <div className="flex items-center gap-3">
-                    <Avatar>
-                      <AvatarImage
-                        src={msg.advocate.avatarUrl}
-                        alt={msg.advocate.name}
-                      />
-                      <AvatarFallback>
-                        {msg.name.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 overflow-hidden">
-                      <p className="font-semibold truncate">{msg.name}</p>
-                      <p className="text-sm text-muted-foreground truncate">
-                        {msg.message}
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
+             <Tabs defaultValue="all" className="flex flex-col h-full">
+                <div className="p-4 border-b">
+                    <TabsList className="grid w-full grid-cols-4">
+                        <TabsTrigger value="all">All</TabsTrigger>
+                        <TabsTrigger value="highProfile">High-Profile</TabsTrigger>
+                        <TabsTrigger value="corporate">Corporate</TabsTrigger>
+                        <TabsTrigger value="proBono">Pro Bono</TabsTrigger>
+                    </TabsList>
+                </div>
+
+                <TabsContent value="all" className="flex-grow h-0 overflow-y-auto mt-0">
+                    <ChatList list={chatLists.all} />
+                </TabsContent>
+                 <TabsContent value="highProfile" className="flex-grow h-0 overflow-y-auto mt-0">
+                    <ChatList list={chatLists.highProfile} />
+                </TabsContent>
+                 <TabsContent value="corporate" className="flex-grow h-0 overflow-y-auto mt-0">
+                    <ChatList list={chatLists.corporate} />
+                </TabsContent>
+                 <TabsContent value="proBono" className="flex-grow h-0 overflow-y-auto mt-0">
+                    <ChatList list={chatLists.proBono} />
+                </TabsContent>
+             </Tabs>
           </div>
 
           {/* Chat Window */}
