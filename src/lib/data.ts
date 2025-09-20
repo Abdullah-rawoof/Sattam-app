@@ -158,7 +158,6 @@ export const givePointToAdvocate = (advocateName: string, points: number, questi
             adv.rank = index + 1;
         });
         setToStorage(ADVOCATES_KEY, currentAdvocates);
-        advocates = currentAdvocates;
     }
 
     let currentQuestions = getFromStorage(QUESTIONS_KEY, initialCommunityQuestions);
@@ -169,7 +168,6 @@ export const givePointToAdvocate = (advocateName: string, points: number, questi
             answer.pointsAwarded = points;
         }
         setToStorage(QUESTIONS_KEY, currentQuestions);
-        communityQuestions = currentQuestions;
     }
 }
 

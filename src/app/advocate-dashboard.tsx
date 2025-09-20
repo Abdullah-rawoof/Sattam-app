@@ -36,7 +36,6 @@ export function AdvocateDashboard() {
   const { toast } = useToast();
   const [advocates, setAdvocates] = useState(initialAdvocates);
   const [communityQuestions, setCommunityQuestions] = useState(initialCommunityQuestions);
-  const [clientGroups, setClientGroups] = useState(initialClientGroups);
 
   useEffect(() => {
     const handleStorageChange = () => {
@@ -47,10 +46,6 @@ export function AdvocateDashboard() {
       const storedQuestions = localStorage.getItem('snk_communityQuestions');
        if (storedQuestions) {
         setCommunityQuestions(JSON.parse(storedQuestions));
-      }
-      const storedClientGroups = localStorage.getItem('snk_client_groups');
-      if (storedClientGroups) {
-        setClientGroups(JSON.parse(storedClientGroups));
       }
     };
 
@@ -75,10 +70,6 @@ export function AdvocateDashboard() {
     { name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/follower4/100/100' },
   ].slice(0, 4);
 
-  const clientGroupData = Object.keys(clientGroups).map(name => ({
-    name,
-    count: clientGroups[name]?.length || 0,
-  }));
   
   const handleClientClick = (follower: any) => {
     router.push(`/client-hub`);
@@ -138,15 +129,15 @@ export function AdvocateDashboard() {
                 </CardContent>
               </Card>
             </Link>
-            <Link href="/advocate/common-chats" className="group">
-             <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
+             <Link href="/community-qa" className="group">
+              <Card className="h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Common Chats</CardTitle>
-                  <MessagesSquare className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-medium">Total Answers</CardTitle>
+                  <HelpCircle className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">New</div>
-                  <p className="text-xs text-muted-foreground">Chats from non-clients</p>
+                  <div className="text-2xl font-bold">{totalAnswers}</div>
+                  <p className="text-xs text-muted-foreground">contributions to the community</p>
                 </CardContent>
               </Card>
             </Link>

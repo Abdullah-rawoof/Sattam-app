@@ -108,74 +108,14 @@ export const officialLawLinks = [
     href: 'https://legislative.gov.in/constitution-of-india',
   },
   {
-    title: 'Bharatiya Nyaya Sanhita (BNS)',
-    description: 'Principal law on substantive criminal offenses, replacing the IPC.',
-    href: 'https://prsindia.org/files/bills_acts/acts_parliament/2023/The_Bharatiya_Nyaya_Sanhita,_2023.pdf',
-  },
-  {
-    title: 'Bharatiya Nagarik Suraksha Sanhita (BNSS)',
-    description: 'The law on criminal procedure, replacing the CrPC.',
-    href: 'https://prsindia.org/files/bills_acts/acts_parliament/2023/The_Bharatiya_Nagarik_Suraksha_Sanhita,_2023.pdf',
-  },
-  {
     title: 'Income Tax Act, 1961',
     description: 'Governs the levy of income tax in India.',
     href: 'https://incometaxindia.gov.in/pages/acts/income-tax-act.aspx',
   },
   {
-    title: 'Information Technology Act, 2000',
-    description: 'The primary law dealing with cybercrime and e-commerce.',
-    href: 'https://www.meity.gov.in/content/it-act-2000',
-  },
-  {
-    title: 'Digital Personal Data Protection Act, 2023',
-    description: 'Governs the processing of digital personal data.',
-    href: 'https://www.meity.gov.in/content/digital-personal-data-protection-act-2023',
-  },
-  {
-    title: 'Indian Contract Act, 1872',
-    description: 'The principal law governing contracts in India.',
-    href: 'https://legislative.gov.in/sites/default/files/A1872-09.pdf',
-  },
-  {
-    title: 'Consumer Protection Act, 2019',
-    description: 'An act to protect the interests of consumers.',
-    href: 'https://consumeraffairs.nic.in/sites/default/files/CPA2019.pdf',
-  },
-  {
-    title: 'Transfer of Property Act, 1882',
-    description: 'Regulates the transfer of property in India.',
-    href: 'https://legislative.gov.in/sites/default/files/A1882-04.pdf',
-  },
-  {
-    title: 'Registration Act, 1908',
-    description: 'Governs the registration of documents.',
-    href: 'https://legislative.gov.in/sites/default/files/A1908-16.pdf',
-  },
-  {
-    title: 'Copyright Act, 1957',
-    description: 'Governs the protection of literary and artistic works.',
-    href: 'https://copyright.gov.in/Documents/CopyrightRules1957.html',
-  },
-  {
-    title: 'Model Tenancy Act, 2021',
-    description: 'A model law to regulate rental housing.',
-    href: 'https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_2021_English.pdf',
-  },
-  {
     title: 'Rent Control Acts (State-wise)',
     description: 'State-specific acts governing rent and tenancy.',
     href: 'https://indiankanoon.org/search/?formInput=rent%20control%20act',
-  },
-  {
-    title: 'Specific Relief Act, 1963',
-    description: 'Provides for specific remedies for breach of contract.',
-    href: 'https://legislative.gov.in/sites/default/files/A1963-47_0.pdf',
-  },
-  {
-    title: 'The Usurious Loans Act, 1918',
-    description: 'An act to deal with usurious loans.',
-    href: 'https://legislative.gov.in/sites/default/files/A1918-10.pdf',
   },
   {
     title: 'RBI Guidelines',

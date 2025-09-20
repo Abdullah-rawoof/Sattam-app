@@ -20,7 +20,7 @@ export default function DocumentDetailPage({ params }: { params: { id: string } 
       <Header title={document.title} />
       <main className="p-4 md:p-8">
         <div className="max-w-4xl mx-auto">
-          <div className="mb-4">
+          <div className="mb-4 print:hidden">
             <Button asChild variant="outline">
               <Link href="/legal-documents">
                 <ArrowLeft className="mr-2" />
@@ -29,16 +29,16 @@ export default function DocumentDetailPage({ params }: { params: { id: string } 
             </Button>
           </div>
           <Card>
-            <CardHeader className="frosted-glass">
+            <CardHeader className="frosted-glass print:hidden">
                 <DocumentDetailClient document={document} />
             </CardHeader>
-            <CardContent>
-              <div className="prose prose-sm max-w-none text-foreground border rounded-md p-4 bg-secondary/20">
-                <pre className="whitespace-pre-wrap font-sans text-sm">
+            <CardContent className="pt-6">
+              <div className="prose prose-sm max-w-none text-foreground border rounded-md p-4 bg-secondary/20 printable-area">
+                <pre className="whitespace-pre-wrap font-sans text-sm bg-transparent border-0 p-0 m-0">
                   {document.content.trim()}
                 </pre>
               </div>
-               <p className="text-xs text-muted-foreground mt-4">
+               <p className="text-xs text-muted-foreground mt-4 print:hidden">
                 <strong>Disclaimer:</strong> This document is a template and is for informational and educational purposes only. It is not a substitute for legal advice from a qualified professional. You should consult with an advocate to ensure it meets your specific needs.
               </p>
             </CardContent>
