@@ -106,6 +106,11 @@ export const ChatWindow = ({
     setMessages(newMessages);
     setInput('');
     removeImage();
+    
+    toast({
+        title: 'Message Sent!',
+        description: `Your message has been sent to ${advocate.name}.`,
+    });
   };
 
   const handleConfirmMove = (group: string) => {
