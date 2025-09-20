@@ -87,14 +87,9 @@ export default function ClientHubPage() {
 
   const getAdvocatesInGroup = (groupName: string) => {
       const userNames = clientGroups[groupName] || [];
-      // In our mock app, advocate names are used as user names. This is a simplification.
-      // A real app would use user IDs. We'll find advocates whose names match the user names in groups.
-      return advocates.filter(adv => userNames.some(userName => {
-        // This logic is imperfect but works for the demo data.
-        // It assumes a user being chatted with might have a similar name to an advocate.
-        const mockFollowers = ['Ravi Kumar', 'Sunita Devi', 'Amit Patel', 'Priya Sharma'];
-        return mockFollowers.includes(userName) && adv.name.includes(userName.split(' ')[0]);
-      }) || userNames.includes(adv.name));
+      // In our mock app, we find advocates whose names match the user names in groups.
+      // This is a simplification for the demo.
+      return advocates.filter(adv => userNames.includes(adv.name));
   };
   
   const allFollowers = advocates; // for an advocate, 'all' means all possible users (other advocates for demo)

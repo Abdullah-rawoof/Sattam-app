@@ -45,7 +45,7 @@ const navItems = [
 const secondaryNavItemsLoggedIn = (isAdvocate: boolean) => [
     ...(isAdvocate 
         ? [{ href: '/client-hub', label: 'Client Hub', icon: Briefcase }] 
-        : [{ href: '/messages', label: 'Messages', icon: MessageSquare }, { href: '/following', label: 'Following', icon: Users }]),
+        : [{ href: '/client-messages', label: 'Messages', icon: MessageSquare }, { href: '/following', label: 'Following', icon: Users }]),
     { href: '/profile', label: 'Profile', icon: UserCircle },
     { href: '#', label: 'Logout', icon: LogOut, action: 'logout' }
 ];

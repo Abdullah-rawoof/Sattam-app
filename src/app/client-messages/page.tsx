@@ -12,18 +12,15 @@ import {
 } from '@/components/ui/card';
 import {
   MessageSquare,
-  Search,
 } from 'lucide-react';
-import { advocates as initialAdvocates, clientGroups as initialClientGroups } from '@/lib/data';
+import { advocates as initialAdvocates } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Input } from '@/components/ui/input';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChatWindow } from '@/components/chat-window';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 type Advocate = (typeof initialAdvocates)[0];
@@ -83,12 +80,20 @@ export default function MessagesPage() {
     }
   }, [searchParams, handleSelectChat, advocates]);
 
-  const userFollows = useMemo(() => {
-    if (typeof window !== 'undefined') {
-        const storedFollows = localStorage.getItem('snk_userFollows');
-        return storedFollows ? JSON.parse(storedFollows) : [];
+  const [userFollows, setUserFollows] = useState<string[]>([]);
+  
+  useEffect(() => {
+     const handleStorageChange = () => {
+      if (typeof window !== 'undefined') {
+          const storedFollows = localStorage.getItem('snk_userFollows');
+          setUserFollows(storedFollows ? JSON.parse(storedFollows) : []);
+      }
+    };
+    handleStorageChange();
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
     }
-    return [];
   }, []);
 
   const followedAdvocates = useMemo(() => advocates.filter(adv => userFollows.includes(adv.name)), [advocates, userFollows]);
