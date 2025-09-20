@@ -22,6 +22,7 @@ import {
   LogIn,
   Gavel,
   MessageSquare,
+  User,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 
@@ -36,6 +37,7 @@ const navItems = [
 ];
 
 const secondaryNavItems = [
+  { href: '/user/login', label: 'User Login', icon: User },
   { href: '/advocate/login', label: 'Advocate Login', icon: LogIn },
 ];
 

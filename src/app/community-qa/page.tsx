@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import {
   Card,
@@ -19,14 +20,37 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, MessageSquare, Send } from 'lucide-react';
 import Link from 'next/link';
 
-// Mock auth state
-const useAuth = () => ({
-  isLoggedIn: true, // Change to false to simulate logged-out user
-  user: {
-    name: 'Priya Singh',
-    isAdvocate: true,
-  },
-});
+type User = {
+  name: string;
+  isAdvocate: boolean;
+};
+
+// Mock auth state hook
+const useAuth = () => {
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        try {
+          const parsedUser = JSON.parse(storedUser);
+          setUser(parsedUser);
+        } catch (e) {
+          console.error('Failed to parse user from localStorage', e);
+          setUser(null);
+        }
+      } else {
+        // MOCK: Default to a logged-in advocate for demo purposes if no user found
+        // In a real app, this would be null
+         setUser({ name: 'Priya Singh', isAdvocate: true });
+      }
+    }
+  }, []);
+
+  const isLoggedIn = !!user;
+  return { isLoggedIn, user };
+};
 
 
 export default function CommunityQAPage() {
@@ -36,18 +60,23 @@ export default function CommunityQAPage() {
   const [replyContent, setReplyContent] = useState('');
 
   const { isLoggedIn, user } = useAuth();
+  const router = useRouter();
 
 
   const handleQuestionSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newQuestion.trim()) return;
-    addCommunityQuestion({ question: newQuestion, author: 'Anonymous User' });
+    if (!isLoggedIn) {
+      router.push('/user/login?redirect=/community-qa');
+      return;
+    }
+    if (!newQuestion.trim() || !user) return;
+    addCommunityQuestion({ question: newQuestion, author: user.name });
     setQuestions([...communityQuestions]);
     setNewQuestion('');
   };
   
   const handleReplySubmit = (questionId: string) => {
-    if(!replyContent.trim()) return;
+    if(!replyContent.trim() || !user) return;
      addCommunityAnswer(questionId, {
       answer: replyContent,
       author: user.name,
@@ -93,11 +122,17 @@ export default function CommunityQAPage() {
                     value={newQuestion}
                     onChange={(e) => setNewQuestion(e.target.value)}
                     rows={4}
+                    disabled={!isLoggedIn}
                   />
+                  {!isLoggedIn && (
+                     <p className="text-sm text-muted-foreground">
+                       Please <Link href="/user/login?redirect=/community-qa" className="underline">log in</Link> to post a question.
+                    </p>
+                  )}
                 </div>
               </CardContent>
               <CardFooter>
-                <Button type="submit">Post Question</Button>
+                <Button type="submit" disabled={!isLoggedIn || !newQuestion.trim()}>Post Question</Button>
               </CardFooter>
             </form>
           </Card>
@@ -134,7 +169,7 @@ export default function CommunityQAPage() {
                   ))}
                 </CardContent>
                  <CardFooter className="flex-col items-stretch gap-4">
-                  {isLoggedIn && user.isAdvocate ? (
+                  {isLoggedIn && user?.isAdvocate ? (
                     replyingTo === q.id ? (
                       <div className="w-full space-y-2">
                         <Textarea 
