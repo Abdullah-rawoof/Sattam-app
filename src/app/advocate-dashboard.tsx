@@ -30,6 +30,15 @@ import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 
+const mockFollowers = [
+    { name: 'Ravi Kumar', avatar: 'https://picsum.photos/seed/follower1/100/100' },
+    { name: 'Sunita Devi', avatar: 'https://picsum.photos/seed/follower2/100/100' },
+    { name: 'Amit Patel', avatar: 'https://picsum.photos/seed/follower3/100/100' },
+    { name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/follower4/100/100' },
+    { name: 'Sanjay Verma', avatar: 'https://picsum.photos/seed/follower5/100/100' },
+    { name: 'Meera Iyer', avatar: 'https://picsum.photos/seed/follower6/100/100' },
+];
+
 export function AdvocateDashboard() {
   const { user } = useAuth();
   const router = useRouter();
@@ -63,14 +72,7 @@ export function AdvocateDashboard() {
   
   const answeredQuestions = communityQuestions.filter(q => q.answers.some(a => a.author === advocateDetails.name));
 
-  const followers = [
-    { name: 'Ravi Kumar', avatar: 'https://picsum.photos/seed/follower1/100/100' },
-    { name: 'Sunita Devi', avatar: 'https://picsum.photos/seed/follower2/100/100' },
-    { name: 'Amit Patel', avatar: 'https://picsum.photos/seed/follower3/100/100' },
-    { name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/follower4/100/100' },
-  ].slice(0, 4);
 
-  
   const handleClientClick = (follower: any) => {
     router.push(`/client-hub`);
   };
@@ -124,7 +126,7 @@ export function AdvocateDashboard() {
                   <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">+{followers.length}</div>
+                  <div className="text-2xl font-bold">+{mockFollowers.length}</div>
                   <p className="text-xs text-muted-foreground">People following you</p>
                 </CardContent>
               </Card>

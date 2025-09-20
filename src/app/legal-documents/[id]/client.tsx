@@ -25,7 +25,7 @@ export function DocumentDetailClient({ document }: { document: LegalDocument }) 
         <CardTitle className="font-headline">{document.title}</CardTitle>
         <CardDescription>{document.description}</CardDescription>
       </div>
-      <Button variant="ghost" size="icon" onClick={handlePrint}>
+      <Button variant="ghost" size="icon" onClick={handlePrint} className="print:hidden">
         <Printer />
         <span className="sr-only">Print</span>
       </Button>
