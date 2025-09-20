@@ -73,19 +73,6 @@ export const MockChatClient = ({ advocate }: { advocate: Advocate }) => {
     setMessages(prev => [...prev, { sender: senderName, text: input, image: imagePreview }]);
     setInput('');
     removeImage();
-
-    // Mock reply logic
-    if (senderName === 'You') {
-        // Mock reply from advocate
-        setTimeout(() => {
-            setMessages(prev => [...prev, { sender: 'Advocate', text: 'Thank you for your message. I am reviewing it now and will get back to you shortly.', image: null }]);
-        }, 1500)
-    } else if (senderName === 'Advocate') {
-        // Mock reply from user
-        setTimeout(() => {
-            setMessages(prev => [...prev, { sender: 'You', text: 'Thank you for your quick reply!', image: null }]);
-        }, 1500)
-    }
   };
   
   const handleAddToGroup = () => {

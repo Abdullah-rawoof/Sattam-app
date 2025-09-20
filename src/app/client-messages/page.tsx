@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Header } from '@/components/layout/header';
@@ -16,24 +17,17 @@ import {
   Users,
   Search,
 } from 'lucide-react';
-import { advocates, communityQuestions } from '@/lib/data';
+import { advocates } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 type Advocate = (typeof advocates)[0];
 
@@ -82,27 +76,6 @@ const ChatWindow = ({
     setMessages(newMessages);
     setInput('');
     removeImage();
-
-    // Mock reply logic
-    if (senderName === 'You') {
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: 'Advocate',
-            text: 'Thank you for your message. I am reviewing it now and will get back to you shortly.',
-            image: null,
-          },
-        ]);
-      }, 1500);
-    } else if (senderName === 'Advocate') {
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          { sender: 'You', text: 'Thank you for your quick reply!', image: null },
-        ]);
-      }, 1500);
-    }
   };
 
   const handleAddToGroup = () => {
@@ -235,6 +208,7 @@ export default function ClientMessagesPage() {
   const [activeChat, setActiveChat] = useState<Advocate | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
   const { user } = useAuth();
+  const searchParams = useSearchParams();
 
   const recentMessages = [
     {
@@ -254,6 +228,16 @@ export default function ClientMessagesPage() {
     },
   ];
   
+  useEffect(() => {
+    const advocateId = searchParams.get('advocateId');
+    if (advocateId) {
+        const advocate = advocates.find(a => a.rank.toString() === advocateId);
+        if (advocate) {
+            handleSelectChat(advocate);
+        }
+    }
+  }, [searchParams]);
+
   if (!user || !user.isAdvocate) {
     return (
         <>
