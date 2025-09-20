@@ -21,7 +21,7 @@ import { advocates } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -228,6 +228,24 @@ export default function ClientMessagesPage() {
     },
   ];
   
+  const handleSelectChat = useCallback((advocate: Advocate) => {
+    setActiveChat(advocate);
+    setMessages((currentMessages) => {
+        // Only add the initial greeting if the chat is new/empty
+        if(currentMessages.length === 0 || currentMessages.some(m => m.advocate?.rank !== advocate.rank)) {
+            return [
+                {
+                    sender: 'Advocate',
+                    text: `Hello! You've connected with ${advocate.name}. How can I assist you today? Please note, this is a mock chat for demonstration.`,
+                    image: null,
+                    advocate,
+                },
+            ];
+        }
+        return currentMessages;
+    });
+  }, []);
+
   useEffect(() => {
     const advocateId = searchParams.get('advocateId');
     if (advocateId) {
@@ -236,7 +254,7 @@ export default function ClientMessagesPage() {
             handleSelectChat(advocate);
         }
     }
-  }, [searchParams]);
+  }, [searchParams, handleSelectChat]);
 
   if (!user || !user.isAdvocate) {
     return (
@@ -258,17 +276,6 @@ export default function ClientMessagesPage() {
         </>
     )
   }
-
-  const handleSelectChat = (advocate: Advocate) => {
-    setActiveChat(advocate);
-    setMessages([
-      {
-        sender: 'Advocate',
-        text: `Hello! You've connected with ${advocate.name}. How can I assist you today? Please note, this is a mock chat for demonstration.`,
-        image: null,
-      },
-    ]);
-  };
 
   return (
     <>
