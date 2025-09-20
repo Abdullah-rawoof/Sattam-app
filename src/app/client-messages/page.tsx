@@ -29,9 +29,9 @@ type Advocate = (typeof initialAdvocates)[0];
 
 
 export default function ClientMessagesPage() {
+  const { user } = useAuth();
   const [activeChat, setActiveChat] = useState<Advocate | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
-  const { user } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
   
@@ -87,6 +87,19 @@ export default function ClientMessagesPage() {
     }
   }, [searchParams, handleSelectChat, advocates]);
 
+  const getAdvocatesInGroup = (groupName: string) => {
+      const userNames = clientGroups[groupName] || [];
+      // In our mock app, advocate names are used as user names.
+      return advocates.filter(adv => userNames.includes(adv.name));
+  };
+
+  const chatLists = useMemo(() => ({
+      all: advocates.map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
+      highProfile: getAdvocatesInGroup('High-Profile Cases').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
+      corporate: getAdvocatesInGroup('Corporate Retainers').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
+      proBono: getAdvocatesInGroup('Pro Bono').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
+  }), [advocates, clientGroups]);
+
   if (!user) {
     return (
         <>
@@ -107,19 +120,6 @@ export default function ClientMessagesPage() {
         </>
     )
   }
-
-    const getAdvocatesInGroup = (groupName: string) => {
-        const userNames = clientGroups[groupName] || [];
-        // In our mock app, advocate names are used as user names.
-        return advocates.filter(adv => userNames.includes(adv.name));
-    };
-
-    const chatLists = useMemo(() => ({
-        all: advocates.map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
-        highProfile: getAdvocatesInGroup('High-Profile Cases').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
-        corporate: getAdvocatesInGroup('Corporate Retainers').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
-        proBono: getAdvocatesInGroup('Pro Bono').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
-    }), [advocates, clientGroups]);
 
 
   const ChatList = ({ list }: { list: any[] }) => (
