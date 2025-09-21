@@ -1,5 +1,4 @@
-# Firebase Studio
+# Sattam App
 
-This is a NextJS starter in Firebase Studio.
-git remote add origin https://github.com/Abdullah-rawoof/Sattam-app.git
-To get started, take a look at src/app/page.tsx.
+a app for the common people and professional advocate to rebuild social community for legal queries 
+a perfect mix of AI and Human supervision for the perfect and realiable legal advice and legal solutions 
