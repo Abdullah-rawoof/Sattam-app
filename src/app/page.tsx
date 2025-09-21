@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { Header } from '@/components/layout/header';
@@ -127,7 +125,7 @@ export default function Home() {
         <section className="bg-card rounded-lg shadow-sm p-8 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1">
             <h1 className="text-4xl font-bold font-headline text-primary mb-4">
-              Welcome {isLoggedIn && user ? `back, ${user.name}` : 'to SNK'}
+              Welcome {isLoggedIn && user ? `back, ${user.name}` : 'to Sattam'}
             </h1>
             <p className="text-lg text-muted-foreground mb-6">
               Your friendly guide to understanding Indian law. We simplify

@@ -71,7 +71,7 @@ export default function GettingStartedPage() {
         <div className="max-w-5xl mx-auto">
           <Card className="mb-8 shadow-lg border-primary/20">
             <CardHeader className="text-center">
-              <CardTitle className="text-4xl font-bold font-headline text-primary">Welcome to SNK!</CardTitle>
+              <CardTitle className="text-4xl font-bold font-headline text-primary">Welcome to Sattam!</CardTitle>
               <CardDescription className="text-lg">Your Comprehensive Guide to Navigating Indian Law</CardDescription>
             </CardHeader>
             <CardContent>

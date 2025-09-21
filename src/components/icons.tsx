@@ -6,7 +6,7 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
     <div className="flex items-center gap-2" {...props}>
       <Scale className="h-6 w-6 text-primary" />
       <span className="font-bold text-lg font-headline text-foreground">
-        SNK
+        Sattam
       </span>
     </div>
   );
