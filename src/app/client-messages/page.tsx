@@ -63,12 +63,13 @@ export default function MessagesPage() {
                 text: `Hello! You've connected with ${advocate.name}. How can I assist you today? Please note, this is a mock chat for demonstration.`,
                 image: null,
                 advocate,
+                user: { name: user?.name || 'You' }
             };
             return [...currentMessages, initialMessage];
         }
         return currentMessages;
     });
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     const advocateId = searchParams.get('advocateId');
@@ -141,7 +142,7 @@ export default function MessagesPage() {
                 {followedAdvocates.map((adv, index) => (
                     <button
                         key={index}
-                        className={`w-full text-left p-4 border-b hover:bg-secondary/50 ${activeChat?.name === adv.name ? 'bg-secondary' : ''}`}
+                        className={`w-full text-left p-4 border-b hover:bg-secondary/50 transition-colors ${activeChat?.name === adv.name ? 'bg-secondary' : ''}`}
                         onClick={() => handleSelectChat(adv)}
                     >
                         <div className="flex items-center gap-3">

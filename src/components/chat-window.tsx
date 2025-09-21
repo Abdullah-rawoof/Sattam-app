@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -74,6 +74,13 @@ export const ChatWindow = ({
   const { user } = useAuth();
   const { toast } = useToast();
   const [isGroupDialogOpen, setIsGroupDialogOpen] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  const activeChatUser = messages.find(m => m.user)?.user;
+  
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
 
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -97,36 +104,34 @@ export const ChatWindow = ({
   const handleSend = () => {
     if (!input.trim() && !imagePreview) return;
 
-    const senderName = user?.isAdvocate ? advocate.name : 'You';
+    const senderName = user?.isAdvocate ? advocate.name : user?.name || 'You';
 
-    const newMessages = [
-      ...messages,
-      { sender: senderName, text: input, image: imagePreview, advocate },
-    ];
-    setMessages(newMessages);
+    const newMessage = { sender: senderName, text: input, image: imagePreview, advocate, user: activeChatUser };
+    setMessages((prev) => [...prev, newMessage]);
+    
     setInput('');
     removeImage();
     
     toast({
         title: 'Message Sent!',
-        description: `Your message has been sent to ${advocate.name}.`,
+        description: `Your message has been sent to ${user?.isAdvocate ? activeChatUser.name : advocate.name}.`,
     });
   };
 
   const handleConfirmMove = (group: string) => {
-     // The user being chatted with is derived from the advocate prop, but in a real app
-     // this would be a user object. We'll use the advocate's name as a stand-in for the user's name.
-     // This is a simplification for the demo.
-     const chatUser = messages.find(m => m.user?.name)?.user?.name || 'Unknown User';
-     
-     // In a real application, you'd likely get the user's actual name/ID from the chat session.
-     // For this mock, we'll use the user associated with the active chat.
-     addUserToClientGroup(chatUser, group);
-
-     toast({
-      title: 'User Moved',
-      description: `The user has been added to the "${group}" group.`,
-    });
+     if (activeChatUser) {
+        addUserToClientGroup(activeChatUser, group);
+        toast({
+            title: 'User Moved',
+            description: `${activeChatUser.name} has been added to the "${group}" group.`,
+        });
+     } else {
+        toast({
+            variant: 'destructive',
+            title: 'Move Failed',
+            description: 'Could not identify the user for this chat.',
+        })
+     }
   }
 
 
@@ -140,16 +145,16 @@ export const ChatWindow = ({
       <div className="flex-shrink-0 p-4 border-b flex items-center justify-between bg-background">
         <div className="flex items-center gap-3">
           <Avatar>
-            <AvatarImage src={advocate.avatarUrl} alt={advocate.name} />
+            <AvatarImage src={user?.isAdvocate ? activeChatUser?.avatar : advocate.avatarUrl} alt={user?.isAdvocate ? activeChatUser?.name : advocate.name} />
             <AvatarFallback>
-              {advocate.name
-                .split(' ')
+              { (user?.isAdvocate ? activeChatUser?.name : advocate.name)
+                ?.split(' ')
                 .map((n) => n[0])
                 .join('')}
             </AvatarFallback>
           </Avatar>
           <div>
-            <p className="font-bold">{advocate.name}</p>
+            <p className="font-bold">{user?.isAdvocate ? activeChatUser?.name : advocate.name}</p>
             <p className="text-xs text-muted-foreground">Online</p>
           </div>
         </div>
@@ -165,17 +170,17 @@ export const ChatWindow = ({
           <div
             key={index}
             className={`flex flex-col ${
-              msg.sender === advocate.name ? 'items-start' : 'items-end'
+              msg.sender === (user?.isAdvocate ? user.name : advocate.name) ? 'items-end' : 'items-start'
             }`}
           >
             <div
               className={`rounded-lg px-4 py-2 max-w-[80%] ${
-                msg.sender !== advocate.name
+                msg.sender === (user?.isAdvocate ? user.name : advocate.name)
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-background shadow'
               }`}
             >
-              {msg.text && <p>{msg.text}</p>}
+              {msg.text && <p className="whitespace-pre-wrap">{msg.text}</p>}
               {msg.image && (
                 <div className="mt-2">
                   <Image
@@ -189,10 +194,11 @@ export const ChatWindow = ({
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-1 px-1">
-              {msg.sender === advocate.name ? advocate.name : 'You'}
+              {msg.sender === (user?.isAdvocate ? user.name : advocate.name) ? "You" : msg.sender}
             </p>
           </div>
         ))}
+         <div ref={chatEndRef} />
       </div>
       <div className="flex-shrink-0 p-4 border-t bg-background">
         {imagePreview && (

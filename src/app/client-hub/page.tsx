@@ -33,7 +33,7 @@ export default function ClientHubPage() {
 
   const [advocates, setAdvocates] = useState(initialAdvocates);
   const [clientGroups, setClientGroups] = useState(initialClientGroups);
-  const [activeChat, setActiveChat] = useState<Advocate | null>(null);
+  const [activeChat, setActiveChat] = useState<any | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
 
   useEffect(() => {
@@ -57,49 +57,55 @@ export default function ClientHubPage() {
     };
   }, []);
 
-  const handleSelectChat = useCallback((advocate: Advocate) => {
-    setActiveChat(advocate);
+  const handleSelectChat = useCallback((chatUser: any) => {
+    // In a real app, the advocate would be fixed (the current user).
+    const mockAdvocate = initialAdvocates.find(a => a.name === user?.name) || initialAdvocates[0];
+
+    setActiveChat({ user: chatUser, advocate: mockAdvocate });
     setMessages((currentMessages) => {
         // Only add the initial greeting if the chat is new/empty
-        const chatHistory = currentMessages.filter(m => m.advocate?.rank === advocate.rank);
+        const chatHistory = currentMessages.filter(m => m.user?.name === chatUser.name);
         if (chatHistory.length === 0) {
             const initialMessage = {
-                sender: advocate.name,
-                text: `Hello! You've connected with ${advocate.name}. How can I assist you today? Please note, this is a mock chat for demonstration.`,
+                sender: mockAdvocate.name,
+                text: `Hello! This is ${mockAdvocate.name}, how can I help you regarding ${chatUser.case}?`,
                 image: null,
-                advocate,
+                advocate: mockAdvocate,
+                user: chatUser
             };
             return [...currentMessages, initialMessage];
         }
         return currentMessages;
     });
-  }, []);
+  }, [user]);
 
   useEffect(() => {
-    const advocateId = searchParams.get('advocateId');
-    if (advocateId) {
-        const advocate = advocates.find(a => a.rank.toString() === advocateId);
-        if (advocate) {
-            handleSelectChat(advocate);
+    const userId = searchParams.get('userId');
+    if (userId) {
+        const user = Object.values(clientGroups).flat().find(u => u.name === userId);
+        if (user) {
+            handleSelectChat(user);
         }
     }
-  }, [searchParams, handleSelectChat, advocates]);
+  }, [searchParams, handleSelectChat, clientGroups]);
 
-  const getAdvocatesInGroup = (groupName: string) => {
-      const userNames = clientGroups[groupName] || [];
-      // In our mock app, we find advocates whose names match the user names in groups.
-      // This is a simplification for the demo.
-      return advocates.filter(adv => userNames.includes(adv.name));
+  const getClientsInGroup = (groupName: string) => {
+      return clientGroups[groupName] || [];
   };
   
-  const allFollowers = advocates; // for an advocate, 'all' means all possible users (other advocates for demo)
+  const allClients = useMemo(() => {
+    const all = Object.values(clientGroups).flat();
+    const unique = all.filter((v,i,a)=>a.findIndex(t=>(t.name === v.name))===i);
+    return unique;
+  }, [clientGroups]);
+
 
   const chatLists = useMemo(() => ({
-      all: allFollowers.map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
-      highProfile: getAdvocatesInGroup('High-Profile Cases').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
-      corporate: getAdvocatesInGroup('Corporate Retainers').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
-      proBono: getAdvocatesInGroup('Pro Bono').map(adv => ({ name: adv.name, message: `Chat with ${adv.expertise}`, advocate: adv })),
-  }), [advocates, clientGroups]);
+      all: allClients,
+      highProfile: getClientsInGroup('High-Profile Cases'),
+      corporate: getClientsInGroup('Corporate Retainers'),
+      proBono: getClientsInGroup('Pro Bono'),
+  }), [allClients]);
 
   if (!isLoggedIn || !user?.isAdvocate) {
     return (
@@ -126,26 +132,26 @@ export default function ClientHubPage() {
   const ChatList = ({ list, groupName }: { list: any[], groupName: string }) => (
     <div className="flex-grow overflow-y-auto">
         {list.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">No users in the "{groupName}" group.</p>}
-        {list.map((msg, index) => (
+        {list.map((client, index) => (
             <button
                 key={index}
-                className={`w-full text-left p-4 border-b hover:bg-secondary/50 ${activeChat?.name === msg.advocate.name ? 'bg-secondary' : ''}`}
-                onClick={() => handleSelectChat(msg.advocate)}
+                className={`w-full text-left p-4 border-b hover:bg-secondary/50 transition-colors ${activeChat?.user.name === client.name ? 'bg-secondary' : ''}`}
+                onClick={() => handleSelectChat(client)}
             >
                 <div className="flex items-center gap-3">
                 <Avatar>
                     <AvatarImage
-                    src={msg.advocate.avatarUrl}
-                    alt={msg.advocate.name}
+                    src={client.avatar}
+                    alt={client.name}
                     />
                     <AvatarFallback>
-                    {msg.name.charAt(0)}
+                    {client.name.charAt(0)}
                     </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 overflow-hidden">
-                    <p className="font-semibold truncate">{msg.name}</p>
+                    <p className="font-semibold truncate">{client.name}</p>
                     <p className="text-sm text-muted-foreground truncate">
-                    {msg.message}
+                    Case: {client.case}
                     </p>
                 </div>
                 </div>
@@ -164,11 +170,11 @@ export default function ClientHubPage() {
           <div className="flex flex-col border-r bg-background">
              <Tabs defaultValue="all" className="flex flex-col h-full">
                 <div className="p-4 border-b">
-                    <TabsList className="grid w-full grid-cols-4">
-                        <TabsTrigger value="all">All</TabsTrigger>
-                        <TabsTrigger value="highProfile">High-Profile</TabsTrigger>
-                        <TabsTrigger value="corporate">Corporate</TabsTrigger>
-                        <TabsTrigger value="proBono">Pro Bono</TabsTrigger>
+                    <TabsList className="grid w-full grid-cols-4 h-auto">
+                        <TabsTrigger value="all">All ({chatLists.all.length})</TabsTrigger>
+                        <TabsTrigger value="highProfile">High-Profile ({chatLists.highProfile.length})</TabsTrigger>
+                        <TabsTrigger value="corporate">Corporate ({chatLists.corporate.length})</TabsTrigger>
+                        <TabsTrigger value="proBono">Pro Bono ({chatLists.proBono.length})</TabsTrigger>
                     </TabsList>
                 </div>
 
@@ -191,8 +197,8 @@ export default function ClientHubPage() {
           <div className="bg-card">
             {activeChat ? (
               <ChatWindow 
-                advocate={activeChat} 
-                messages={messages.filter(m => m.advocate?.rank === activeChat.rank)} 
+                advocate={activeChat.advocate} 
+                messages={messages.filter(m => m.user?.name === activeChat.user.name)} 
                 setMessages={setMessages} 
                />
             ) : (

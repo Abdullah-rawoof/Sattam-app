@@ -92,10 +92,13 @@ const initialCommunityQuestions = [
   },
 ];
 
-const initialClientGroups: Record<string, string[]> = {
-    'High-Profile Cases': ['Ravi Kumar'],
-    'Corporate Retainers': ['Sunita Devi'],
-    'Pro Bono': ['Amit Patel', 'Priya Sharma'],
+const initialClientGroups: Record<string, any[]> = {
+    'High-Profile Cases': [{ name: 'Ravi Kumar', avatar: 'https://picsum.photos/seed/follower1/100/100', case: 'Major Fraud Investigation'}],
+    'Corporate Retainers': [{ name: 'Sunita Devi', avatar: 'https://picsum.photos/seed/follower2/100/100', case: 'Ongoing Compliance'}],
+    'Pro Bono': [
+        { name: 'Amit Patel', avatar: 'https://picsum.photos/seed/follower3/100/100', case: 'Eviction Notice'}, 
+        { name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/follower4/100/100', case: 'Disability Claim'}
+    ],
 };
 
 
@@ -189,20 +192,27 @@ export const unfollowAdvocate = (advocateName: string) => {
 };
 
 // Function to add a user to a client group
-export const addUserToClientGroup = (userName: string, groupName: string) => {
+export const addUserToClientGroup = (user: { name: string, avatar: string, case?: string }, groupName: string) => {
     let currentGroups = getFromStorage(CLIENT_GROUPS_KEY, initialClientGroups);
+
+    const newUser = {
+        name: user.name,
+        avatar: user.avatar,
+        case: 'New Case', // Default case description
+        ...user,
+    };
 
     // Remove user from any existing group first
     Object.keys(currentGroups).forEach(group => {
-        currentGroups[group] = currentGroups[group].filter(user => user !== userName);
+        currentGroups[group] = currentGroups[group].filter(u => u.name !== newUser.name);
     });
 
     // Add user to the new group
     if (!currentGroups[groupName]) {
         currentGroups[groupName] = [];
     }
-    if (!currentGroups[groupName].includes(userName)) {
-        currentGroups[groupName].push(userName);
+    if (!currentGroups[groupName].some(u => u.name === newUser.name)) {
+        currentGroups[groupName].push(newUser);
     }
     
     setToStorage(CLIENT_GROUPS_KEY, currentGroups);

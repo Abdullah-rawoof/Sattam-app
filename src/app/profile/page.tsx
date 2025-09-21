@@ -158,7 +158,7 @@ export default function ProfilePage() {
                             )
                         )}
                         {!isViewingOwnProfile && user && !user.isAdvocate && (
-                            <Button onClick={() => router.push(`/messages?advocateId=${advocateDetails.rank}`)}>
+                            <Button onClick={() => router.push(`/client-messages?advocateId=${advocateDetails.rank}`)}>
                                 <MessageCircle className="mr-2"/>
                                 Message
                             </Button>

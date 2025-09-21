@@ -17,18 +17,15 @@ import {
   Users,
   HelpCircle,
   History,
-  UserX,
   Briefcase,
   MessagesSquare,
 } from 'lucide-react';
-import { advocates as initialAdvocates, communityQuestions as initialCommunityQuestions, clientGroups as initialClientGroups } from '@/lib/data';
+import { advocates as initialAdvocates, communityQuestions as initialCommunityQuestions } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-
 
 const mockFollowers = [
     { name: 'Ravi Kumar', avatar: 'https://picsum.photos/seed/follower1/100/100' },
@@ -71,19 +68,6 @@ export function AdvocateDashboard() {
   }, 0);
   
   const answeredQuestions = communityQuestions.filter(q => q.answers.some(a => a.author === advocateDetails.name));
-
-
-  const handleClientClick = (follower: any) => {
-    router.push(`/client-hub`);
-  };
-
-  const handleRemoveFollower = (followerName: string) => {
-    toast({
-        title: 'Follower Removed (Mock)',
-        description: `${followerName} has been removed from your client list.`
-    })
-  }
-
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -186,6 +170,25 @@ export function AdvocateDashboard() {
           </section>
           
           <div className="space-y-8">
+            <section>
+                <h2 className="text-2xl font-bold font-headline mb-4">Quick Links</h2>
+                  <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Your Hub</CardTitle>
+                        <CardDescription>
+                            Access your main communication channels.
+                        </CardDescription>
+                    </CardHeader>
+                      <CardContent className="space-y-2">
+                        <Button asChild className="w-full justify-start">
+                            <Link href="/advocate/common-chats"><MessagesSquare className="mr-2"/>Common Chats</Link>
+                        </Button>
+                         <Button asChild className="w-full justify-start">
+                            <Link href="/client-hub"><Briefcase className="mr-2"/>Client Hub</Link>
+                        </Button>
+                      </CardContent>
+                  </Card>
+            </section>
           </div>
 
         </div>
